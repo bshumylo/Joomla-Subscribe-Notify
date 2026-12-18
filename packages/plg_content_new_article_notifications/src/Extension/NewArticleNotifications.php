@@ -27,6 +27,11 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
 
     private const LOG_CATEGORY = 'plg_content_new_article_notifications';
 
+    /**
+     * Whether the file logger for LOG_CATEGORY has been registered in this request.
+     */
+    private static bool $loggerRegistered = false;
+
     public static function getSubscribedEvents(): array
     {
         return [
@@ -190,7 +195,7 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
                 ->from($db->quoteName('#__newsletter_subscribers'));
             $subscribers = $db->setQuery($query)->loadColumn();
         } catch (\RuntimeException $e) {
-            Log::add('Cannot load subscribers: ' . $e->getMessage(), Log::ERROR, self::LOG_CATEGORY);
+            $this->log('Cannot load subscribers: ' . $e->getMessage(), Log::ERROR);
 
             return;
         }
@@ -240,7 +245,7 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
                 $mailer->setBody($body);
                 $mailer->Send();
             } catch (\Throwable $e) {
-                Log::add('Email batch failed: ' . $e->getMessage(), Log::WARNING, self::LOG_CATEGORY);
+                $this->log('Email batch failed: ' . $e->getMessage(), Log::WARNING);
             }
         }
     }
@@ -258,14 +263,33 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
             $status = $response->getStatusCode();
 
             if ($status < 200 || $status >= 300) {
-                Log::add(
+                $this->log(
                     sprintf('%s notification failed (HTTP %d): %s', $service, $status, (string) $response->getBody()),
-                    Log::WARNING,
-                    self::LOG_CATEGORY
+                    Log::WARNING
                 );
             }
         } catch (\Throwable $e) {
-            Log::add(sprintf('%s notification failed: %s', $service, $e->getMessage()), Log::WARNING, self::LOG_CATEGORY);
+            $this->log(sprintf('%s notification failed: %s', $service, $e->getMessage()), Log::WARNING);
         }
+    }
+
+    /**
+     * Writes a message to administrator/logs/plg_content_new_article_notifications.php.
+     *
+     * Joomla only writes a category to a file once a logger is registered for it,
+     * so the logger is added on first use (every priority except debug).
+     */
+    private function log(string $message, int $priority): void
+    {
+        if (!self::$loggerRegistered) {
+            Log::addLogger(
+                ['text_file' => self::LOG_CATEGORY . '.php'],
+                Log::ALL & ~Log::DEBUG,
+                [self::LOG_CATEGORY]
+            );
+            self::$loggerRegistered = true;
+        }
+
+        Log::add($message, $priority, self::LOG_CATEGORY);
     }
 }

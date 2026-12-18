@@ -11,5 +11,9 @@ foreach ($it as $f) {
     }
     $zip->addFile($f->getPathname(), $rel);
 }
+// The manifests list LICENSE (copied in by build.sh); add the repo copy if the folder lacks one.
+if (!is_file($base . '/LICENSE') && is_file('/tmp/LICENSE')) {
+    $zip->addFile('/tmp/LICENSE', 'LICENSE');
+}
 $zip->close();
 echo "ext.zip created\n";

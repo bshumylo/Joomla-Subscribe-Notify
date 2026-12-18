@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<updates>
+    <update>
+        <name>Subscribe &amp; Notify</name>
+        <description>Newsletter subscription module and new article notifications plugin (email, Telegram, Mattermost).</description>
+        <element>pkg_subscription_and_notifications</element>
+        <type>package</type>
+        <client>site</client>
+        <version>2.1.0</version>
+        <infourl title="Subscribe &amp; Notify 2.1.0">https://github.com/bshumylo/Joomla-Subscribe-Notify/releases/tag/v2.1.0</infourl>
+        <downloads>
+            <downloadurl type="full" format="zip">https://github.com/bshumylo/Joomla-Subscribe-Notify/releases/download/v2.1.0/pkg_subscription_and_notifications-2.1.0.zip</downloadurl>
+        </downloads>
+        <changelogurl>https://raw.githubusercontent.com/bshumylo/Joomla-Subscribe-Notify/main/changelog.xml</changelogurl>
+        <tags>
+            <tag>stable</tag>
+        </tags>
+        <targetplatform name="joomla" version="6\.[0-9]+" />
+        <php_minimum>8.3</php_minimum>
+        <maintainer>Bohdan Shumylo</maintainer>
+        <maintainerurl>https://github.com/bshumylo/Joomla-Subscribe-Notify</maintainerurl>
+    </update>
+</updates>

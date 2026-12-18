@@ -66,8 +66,11 @@ docker exec "${CONTAINER}" php /var/www/joomla/cli/joomla.php core:check-updates
 echo "Joomla version: $(docker exec "${CONTAINER}" php -r 'require "/var/www/joomla/libraries/src/Version.php"; echo (new Joomla\CMS\Version)->getShortVersion();' 2>/dev/null)"
 
 echo "== Install the extension"
+# The manifests list LICENSE; build.sh copies it in, so the harness does the same.
+docker cp "${SKILL_DIR}/../LICENSE" "${CONTAINER}:/tmp/LICENSE"
 docker exec "${CONTAINER}" bash -c '
   cd /tmp && rm -f ext.zip && cd /ext && zip -qr /tmp/ext.zip . -x "docker-logs/*" "tests/*"
+  [ -f /ext/LICENSE ] || (cd /tmp && zip -q ext.zip LICENSE)
   php /var/www/joomla/cli/joomla.php extension:install --path=/tmp/ext.zip
 ' > "${LOGS_DIR}/install.log" 2>&1
 if grep -qiE "error|failed|exception" "${LOGS_DIR}/install.log"; then

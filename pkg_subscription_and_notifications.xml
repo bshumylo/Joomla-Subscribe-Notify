@@ -2,19 +2,23 @@
 <extension type="package" method="upgrade">
     <name>Subscribe &amp; Notify</name>
     <packagename>subscription_and_notifications</packagename>
-    <version>2.0.0</version>
-    <creationDate>2026-07-19</creationDate>
-    <author>bshumylo</author>
-    <authorEmail>bshumylo@yahoo.com</authorEmail>
+    <version>2.1.0</version>
+    <creationDate>2026-12-18</creationDate>
+    <author>Bohdan Shumylo</author>
+    <authorEmail>bshumylo@duck.com</authorEmail>
     <authorUrl>https://github.com/bshumylo</authorUrl>
-    <packager>bshumylo</packager>
+    <packager>Bohdan Shumylo</packager>
     <packagerurl>https://github.com/bshumylo</packagerurl>
-    <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 bshumylo</copyright>
-    <license>GNU General Public License version 3 or later; https://www.gnu.org/licenses/gpl-3.0</license>
+    <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo</copyright>
+    <license>GNU General Public License version 3 or later; see LICENSE</license>
     <description>Subscribe &amp; Notify — newsletter subscription and new article notifications for Joomla. Visitors subscribe by email or Telegram through the subscription module; the content plugin automatically announces every newly published article by email, Telegram and Mattermost (incoming webhook). Subscribers are stored in the site database. Keywords: newsletter, subscribe, subscription, notification, email, Telegram, Mattermost, alerts.</description>
     <scriptfile>pkg_script.php</scriptfile>
+    <changelogurl>https://raw.githubusercontent.com/bshumylo/Joomla-Subscribe-Notify/main/changelog.xml</changelogurl>
     <files folder="packages">
         <file type="module" client="site" id="newsletter_subscription">mod_newsletter_subscription.zip</file>
         <file type="plugin" group="content" id="new_article_notifications">plg_content_new_article_notifications.zip</file>
     </files>
+    <updateservers>
+        <server type="extension" priority="1" name="Subscribe &amp; Notify">https://raw.githubusercontent.com/bshumylo/Joomla-Subscribe-Notify/main/update.xml</server>
+    </updateservers>
 </extension>
