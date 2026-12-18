@@ -5,6 +5,7 @@
         <description>Newsletter subscription module and new article notifications plugin (email, Telegram, Mattermost).</description>
         <element>pkg_subscription_and_notifications</element>
         <type>package</type>
+        <client>site</client>
         <version>2.1.0</version>
         <infourl title="Subscribe &amp; Notify 2.1.0">https://github.com/bshumylo/Joomla-Subscribe-Notify/releases/tag/v2.1.0</infourl>
         <downloads>
