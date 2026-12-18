@@ -18,6 +18,13 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
 {
     use DatabaseAwareTrait;
 
+    private const LOG_CATEGORY = 'mod_newsletter_subscription';
+
+    /**
+     * Whether the file logger for LOG_CATEGORY has been registered in this request.
+     */
+    private static bool $loggerRegistered = false;
+
     public function subscribe(string $email, Registry $params, CMSApplicationInterface $app): void
     {
         $email = trim($email);
@@ -44,7 +51,7 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
                 ->bind(':email', $email);
             $db->setQuery($query)->execute();
         } catch (\RuntimeException $e) {
-            Log::add($e->getMessage(), Log::ERROR, 'mod_newsletter_subscription');
+            $this->log($e->getMessage(), Log::ERROR);
             $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_ERROR'), 'error');
 
             return;
@@ -106,7 +113,27 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             $mailer->setBody($body);
             $mailer->Send();
         } catch (\Throwable $e) {
-            Log::add($e->getMessage(), Log::WARNING, 'mod_newsletter_subscription');
+            $this->log($e->getMessage(), Log::WARNING);
         }
+    }
+
+    /**
+     * Writes a message to administrator/logs/mod_newsletter_subscription.php.
+     *
+     * Joomla only writes a category to a file once a logger is registered for it,
+     * so the logger is added on first use (every priority except debug).
+     */
+    private function log(string $message, int $priority): void
+    {
+        if (!self::$loggerRegistered) {
+            Log::addLogger(
+                ['text_file' => self::LOG_CATEGORY . '.php'],
+                Log::ALL & ~Log::DEBUG,
+                [self::LOG_CATEGORY]
+            );
+            self::$loggerRegistered = true;
+        }
+
+        Log::add($message, $priority, self::LOG_CATEGORY);
     }
 }

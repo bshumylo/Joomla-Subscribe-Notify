@@ -1,22 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="module" client="site" method="upgrade">
     <name>MOD_NEWSLETTER_SUBSCRIPTION</name>
-    <author>bshumylo</author>
-    <authorEmail>bshumylo@yahoo.com</authorEmail>
+    <author>Bohdan Shumylo</author>
+    <authorEmail>bshumylo@duck.com</authorEmail>
     <authorUrl>https://github.com/bshumylo</authorUrl>
-    <creationDate>2026-07-19</creationDate>
-    <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 bshumylo</copyright>
-    <license>GNU General Public License version 3 or later; https://www.gnu.org/licenses/gpl-3.0</license>
-    <version>2.0.0</version>
+    <creationDate>2026-12-18</creationDate>
+    <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo</copyright>
+    <license>GNU General Public License version 3 or later; see LICENSE</license>
+    <version>2.1.0</version>
     <description>MOD_NEWSLETTER_SUBSCRIPTION_XML_DESCRIPTION</description>
     <namespace path="src">Zdebska\Module\NewsletterSubscription</namespace>
     <scriptfile>script.php</scriptfile>
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+            <file driver="postgresql" charset="utf8">sql/install.postgresql.utf8.sql</file>
+        </sql>
+    </install>
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+            <schemapath type="postgresql">sql/updates/postgresql</schemapath>
+        </schemas>
+    </update>
     <files>
         <folder module="mod_newsletter_subscription">services</folder>
         <folder>src</folder>
         <folder>tmpl</folder>
         <folder>css</folder>
         <folder>language</folder>
+        <folder>sql</folder>
+        <filename>LICENSE</filename>
     </files>
     <languages>
         <language tag="en-GB">language/en-GB/mod_newsletter_subscription.ini</language>

@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="plugin" group="content" method="upgrade">
     <name>PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS</name>
-    <author>bshumylo</author>
-    <authorEmail>bshumylo@yahoo.com</authorEmail>
+    <author>Bohdan Shumylo</author>
+    <authorEmail>bshumylo@duck.com</authorEmail>
     <authorUrl>https://github.com/bshumylo</authorUrl>
-    <creationDate>2026-07-19</creationDate>
-    <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 bshumylo</copyright>
-    <license>GNU General Public License version 3 or later; https://www.gnu.org/licenses/gpl-3.0</license>
-    <version>2.0.0</version>
+    <creationDate>2026-12-18</creationDate>
+    <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo</copyright>
+    <license>GNU General Public License version 3 or later; see LICENSE</license>
+    <version>2.1.0</version>
     <description>PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_XML_DESCRIPTION</description>
     <namespace path="src">Zdebska\Plugin\Content\NewArticleNotifications</namespace>
     <files>
         <folder plugin="new_article_notifications">services</folder>
         <folder>src</folder>
         <folder>language</folder>
+        <filename>LICENSE</filename>
     </files>
     <languages>
         <language tag="en-GB">language/en-GB/plg_content_new_article_notifications.ini</language>

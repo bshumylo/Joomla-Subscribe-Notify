@@ -1,38 +1,73 @@
 <?php
 
 /**
- * Install script: creates the subscribers table and migrates the legacy
- * subscribers.txt file (v1.x) into the database.
+ * @package     mod_newsletter_subscription
+ * @copyright   (C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo
+ * @license     GNU General Public License version 3 or later; see LICENSE
+ *
+ * Install script. The subscribers table itself is created by the manifest
+ * <install>/<update> SQL files (MySQL and PostgreSQL); this script checks the
+ * PHP/Joomla versions and migrates the legacy subscribers.txt file (v1.x).
  */
 
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Installer\InstallerAdapter;
+use Joomla\CMS\Installer\InstallerScriptInterface;
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 
-// phpcs:ignore
-class mod_newsletter_subscriptionInstallerScript
-{
-    public function postflight(string $type, $adapter): bool
+return new class () implements InstallerScriptInterface {
+    private string $minimumJoomla = '6.0.0';
+    private string $minimumPhp    = '8.3.0';
+
+    public function install(InstallerAdapter $adapter): bool
+    {
+        return true;
+    }
+
+    public function update(InstallerAdapter $adapter): bool
+    {
+        return true;
+    }
+
+    public function uninstall(InstallerAdapter $adapter): bool
+    {
+        // Subscribers are kept on uninstall on purpose: the table is shared with the
+        // notifications plugin and a reinstall must not lose the mailing list.
+        return true;
+    }
+
+    public function preflight(string $type, InstallerAdapter $adapter): bool
     {
         if ($type === 'uninstall') {
             return true;
         }
 
-        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        if (version_compare(PHP_VERSION, $this->minimumPhp, '<')) {
+            Factory::getApplication()->enqueueMessage(sprintf(Text::_('JLIB_INSTALLER_MINIMUM_PHP'), $this->minimumPhp), 'error');
 
-        $db->setQuery(
-            'CREATE TABLE IF NOT EXISTS ' . $db->quoteName('#__newsletter_subscribers') . ' ('
-            . $db->quoteName('id') . ' int unsigned NOT NULL AUTO_INCREMENT, '
-            . $db->quoteName('email') . ' varchar(190) NOT NULL, '
-            . $db->quoteName('created') . ' datetime NOT NULL DEFAULT CURRENT_TIMESTAMP, '
-            . 'PRIMARY KEY (' . $db->quoteName('id') . '), '
-            . 'UNIQUE KEY ' . $db->quoteName('idx_email') . ' (' . $db->quoteName('email') . ')'
-            . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
-        )->execute();
+            return false;
+        }
 
-        $this->migrateLegacyFile($db);
+        if (version_compare(JVERSION, $this->minimumJoomla, '<')) {
+            Factory::getApplication()->enqueueMessage(sprintf(Text::_('JLIB_INSTALLER_MINIMUM_JOOMLA'), $this->minimumJoomla), 'error');
+
+            return false;
+        }
+
+        return true;
+    }
+
+    public function postflight(string $type, InstallerAdapter $adapter): bool
+    {
+        if ($type === 'uninstall') {
+            return true;
+        }
+
+        $this->migrateLegacyFile(Factory::getContainer()->get(DatabaseInterface::class));
 
         return true;
     }
@@ -47,7 +82,7 @@ class mod_newsletter_subscriptionInstallerScript
 
         $imported = 0;
 
-        foreach (file($legacy, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        foreach (file($legacy, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             $email = trim($line);
 
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -69,10 +104,11 @@ class mod_newsletter_subscriptionInstallerScript
 
         @unlink($legacy);
 
+        Log::addLogger(['text_file' => 'mod_newsletter_subscription.php'], Log::ALL & ~Log::DEBUG, ['mod_newsletter_subscription']);
         Log::add(
             sprintf('mod_newsletter_subscription: migrated %d subscriber(s) from subscribers.txt', $imported),
             Log::INFO,
             'mod_newsletter_subscription'
         );
     }
-}
+};

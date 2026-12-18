@@ -16,6 +16,7 @@ $tgOn     = (int) $params->get('tg', 0) === 1;
 $tgLink   = trim((string) $params->get('link', ''));
 $tgShown  = $tgOn && $tgLink !== '';
 $moduleId = 'toggle-' . (int) $module->id;
+$emailId  = 'newsletter-email-' . (int) $module->id;
 ?>
 <div class="newsletter_subscription">
     <input type="checkbox" id="<?php echo $moduleId; ?>">
@@ -32,8 +33,9 @@ $moduleId = 'toggle-' . (int) $module->id;
         <?php if ($emailOn) : ?>
             <form action="<?php echo htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8'); ?>" method="post">
                 <div class="field">
-                    <input type="email" class="email" name="email"
-                           placeholder="<?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_PLACEHOLDER'); ?>" required>
+                    <label for="<?php echo $emailId; ?>" class="visually-hidden"><?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_LABEL'); ?></label>
+                    <input type="email" class="email" name="email" id="<?php echo $emailId; ?>" autocomplete="email"
+                           placeholder="<?php echo htmlspecialchars(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_PLACEHOLDER'), ENT_QUOTES, 'UTF-8'); ?>" required>
                 </div>
                 <div class="field">
                     <button type="submit" name="subscribe" value="1" class="custom-button">

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<changelogs>
+    <changelog>
+        <element>pkg_subscription_and_notifications</element>
+        <type>package</type>
+        <version>2.1.0</version>
+        <fix>
+            <item>The subscription pop-up never opened and a bare checkbox was visible: the stylesheet targeted #toggle while the module renders a per-instance id (toggle-&lt;module id&gt;). The rules now target the module's own checkbox, so the form opens again and several module instances can share a page.</item>
+            <item>The install scripts now follow the Joomla 6 InstallerScriptInterface contract (they return an anonymous class), so they run reliably: the PHP 8.3 / Joomla 6.0 check, the migration of the legacy subscribers.txt file and enabling the notifications plugin on first install.</item>
+            <item>The subscribers table is created from SQL files declared in the manifest, with separate MySQL (utf8mb4) and PostgreSQL versions, instead of MySQL-only DDL in the script. Updating from 2.0.0 keeps the existing table and its data.</item>
+            <item>Failures were not written anywhere unless "Log Almost Everything" was enabled. The plugin and the module now register their own log files: administrator/logs/plg_content_new_article_notifications.php and administrator/logs/mod_newsletter_subscription.php.</item>
+            <item>The LICENSE file shipped in the extension zips is now listed in the manifests, so it is installed together with the module and the plugin.</item>
+        </fix>
+        <change>
+            <item>The email field has an accessible label, and the module stylesheet is scoped to the module: the header rule and the button, icon and spacing helpers no longer leak into the template. Unused alert and helper styles were removed.</item>
+            <item>An update no longer re-enables the notifications plugin if an administrator has disabled it; the plugin is enabled automatically only on first install.</item>
+            <item>Joomla update server and changelog: updates are offered in System → Update → Extensions.</item>
+        </change>
+        <note>
+            <item>Requires Joomla 6.0 or later and PHP 8.3 or later.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>pkg_subscription_and_notifications</element>
+        <type>package</type>
+        <version>2.0.0</version>
+        <addition>
+            <item>Port of pkg_subscription_and_notifications by Antonina Zdebska to Joomla 6: namespaced extensions with DI service providers, subscribers stored in the database (the v1 subscribers.txt file is migrated), CSRF-protected form, Mattermost notifications, en-GB and uk-UA translations.</item>
+        </addition>
+        <note>
+            <item>Requires Joomla 6.0 or later and PHP 8.3 or later.</item>
+        </note>
+    </changelog>
+</changelogs>

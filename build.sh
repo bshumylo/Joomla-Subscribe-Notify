@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 rm -rf dist
 mkdir -p dist/packages
 
-# Ship the licence text inside every extension, as the GPL requires.
+# Ship the license text inside every extension, as the GPL requires.
 for ext in mod_newsletter_subscription plg_content_new_article_notifications; do
   cp LICENSE "packages/$ext/LICENSE"
   (cd "packages/$ext" && zip -qr "../../dist/packages/$ext.zip" . -x "docker-logs/*" -x "tests/*")

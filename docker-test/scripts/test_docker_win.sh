@@ -81,6 +81,8 @@ echo "Joomla version: $(docker exec "${CONTAINER}" php -r 'define("_JEXEC", 1); 
 
 echo "== Install the extension"
 docker cp "$(HOSTPATH "${SKILL_DIR}/docker/zipext.php")" "${CONTAINER}:/tmp/zipext.php"
+# The manifests list LICENSE; build.sh copies it in, so the harness does the same.
+docker cp "$(HOSTPATH "${SKILL_DIR}/../LICENSE")" "${CONTAINER}:/tmp/LICENSE"
 docker exec "${CONTAINER}" bash -c '
   php /tmp/zipext.php
   php /var/www/joomla/cli/joomla.php extension:install --path=/tmp/ext.zip
