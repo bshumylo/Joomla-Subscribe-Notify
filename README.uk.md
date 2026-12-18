@@ -58,7 +58,7 @@
 * Тести PHPUnit: `packages/plg_content_new_article_notifications/tests/` (завантажують Joomla, тому запускаються в контейнері з Joomla; змінна `JOOMLA_ROOT` вказує на корінь Joomla).
 * Локальний тестовий стенд Docker: `docker-test/` (`RUN_TESTS.bat` у Windows).
 * CI (`.github/workflows/ci.yml`) запускається для pull request, `main` і тегів: перевірка синтаксису на PHP 8.3/8.4, узгодженість метаданих релізу, збирання.
-* Релізи автоматизовані: надішліть тег `vX.Y.Z`, що збігається з версією в маніфесті; CI збере пакет і прикріпить zip до GitHub Release. Змінюйте `<version>` в усіх трьох маніфестах, `update.xml`, `changelog.xml` і `CHANGELOG.md` разом. Артефакти збирання ніколи не комітяться.
+* Випуски автоматизовано: коли нова `<version>` потрапляє в `main` (разом з оновленими `update.xml` і `changelog.xml`), CI сам створює тег `vX.Y.Z` і GitHub-реліз із zip. Можна також надіслати відповідний тег `vX.Y.Z`. Змінюйте `<version>` в усіх трьох маніфестах, `update.xml`, `changelog.xml` і `CHANGELOG.md` разом. Артефакти збирання ніколи не комітяться.
 
 ## Історія змін
 
