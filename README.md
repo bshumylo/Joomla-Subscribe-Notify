@@ -58,7 +58,7 @@ Notifications are sent only for articles **created in the published state** in t
 * PHPUnit tests: `packages/plg_content_new_article_notifications/tests/` (they boot Joomla, so run them inside a Joomla container; `JOOMLA_ROOT` points to the Joomla root).
 * Local Docker test harness: `docker-test/` (`RUN_TESTS.bat` on Windows).
 * CI (`.github/workflows/ci.yml`) runs on pull requests, `main` and tags: PHP 8.3/8.4 syntax check, release metadata consistency and build.
-* Releases are automated: push a `vX.Y.Z` tag that matches the manifest version; CI builds the package and attaches the zip to a GitHub Release. Bump `<version>` in all three manifests, `update.xml`, `changelog.xml` and `CHANGELOG.md` together. Build artifacts are never committed.
+* Releases are automated: when a new `<version>` reaches `main` (with `update.xml` and `changelog.xml` bumped too), CI creates the `vX.Y.Z` tag and a GitHub release with the zip. Pushing a matching `vX.Y.Z` tag works as well. Bump `<version>` in all three manifests, `update.xml`, `changelog.xml` and `CHANGELOG.md` together. Build artifacts are never committed.
 
 ## Changelog
 
