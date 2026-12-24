@@ -7,42 +7,109 @@ use Joomla\CMS\Language\Text;
 
 /** @var \Joomla\CMS\Application\SiteApplication $app */
 /** @var \Joomla\Registry\Registry $params */
+/** @var string $framework "uikit" or "default" */
 
-$app->getDocument()->getWebAssetManager()
-    ->registerAndUseStyle('mod_newsletter_subscription', 'modules/mod_newsletter_subscription/css/style.css');
-
+$uikit    = ($framework ?? 'default') === 'uikit';
 $emailOn  = (int) $params->get('email', 0) === 1;
 $tgOn     = (int) $params->get('tg', 0) === 1;
 $tgLink   = trim((string) $params->get('link', ''));
 $tgShown  = $tgOn && $tgLink !== '';
 $moduleId = 'toggle-' . (int) $module->id;
 $emailId  = 'newsletter-email-' . (int) $module->id;
+$title    = Text::_('MOD_NEWSLETTER_SUBSCRIPTION_TOGGLE');
+$action   = htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8');
+$tgHref   = htmlspecialchars($tgLink, ENT_QUOTES, 'UTF-8');
+$placeholder = htmlspecialchars(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_PLACEHOLDER'), ENT_QUOTES, 'UTF-8');
+$consentText = trim((string) $params->get('consent_text', ''));
+$consentText = $consentText !== '' ? $consentText : Text::_('MOD_NEWSLETTER_SUBSCRIPTION_CONSENT_DEFAULT');
+$privacyLink = trim((string) $params->get('privacy_link', ''));
+$consentId   = 'newsletter-consent-' . (int) $module->id;
+$privacyHtml = $privacyLink === '' ? '' : ' <a href="' . htmlspecialchars($privacyLink, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">'
+    . Text::_('MOD_NEWSLETTER_SUBSCRIPTION_PRIVACY_LINK') . '</a>';
+$emailLabel  = htmlspecialchars(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_LABEL'), ENT_QUOTES, 'UTF-8');
+
+$mailSvg = '<svg class="nl-svg" viewBox="0 0 24 24" width="%1$d" height="%1$d" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+$closeSvg = '<svg class="nl-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>';
+$tgSvg    = '<svg class="nl-svg tg-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>';
+
+if (!$uikit) {
+    $app->getDocument()->getWebAssetManager()
+        ->registerAndUseStyle('mod_newsletter_subscription', 'modules/mod_newsletter_subscription/css/style.css');
+}
 ?>
+<?php if ($uikit) : ?>
+<?php /* UIkit (YOOtheme Pro): the pop-up is a UIkit modal, so buttons, fields, colours, dark sections and the sticky header all follow the site design. */ ?>
+<div class="newsletter_subscription newsletter_subscription--uikit">
+    <a class="uk-button uk-button-primary uk-width-1-1" href="#<?php echo $moduleId; ?>" role="button" uk-toggle><?php echo $title; ?></a>
+    <div id="<?php echo $moduleId; ?>" uk-modal>
+        <div class="uk-modal-dialog uk-modal-body uk-width-large uk-text-center">
+            <button class="uk-modal-close-default" type="button" uk-close aria-label="<?php echo htmlspecialchars(Text::_('JCLOSE'), ENT_QUOTES, 'UTF-8'); ?>"></button>
+            <div class="uk-margin"><span uk-icon="icon: mail; ratio: 3"></span></div>
+            <h3 class="uk-modal-title"><?php echo $title; ?></h3>
+            <?php if ($emailOn) : ?>
+                <p><?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_INTRO'); ?></p>
+                <form action="<?php echo $action; ?>" method="post">
+                    <div class="uk-margin-small">
+                        <input type="email" class="uk-input email" name="email" id="<?php echo $emailId; ?>" autocomplete="email"
+                               aria-label="<?php echo $emailLabel; ?>" placeholder="<?php echo $placeholder; ?>" required>
+                    </div>
+                    <div class="uk-margin-small uk-text-left uk-text-small">
+                        <label for="<?php echo $consentId; ?>"><input type="checkbox" class="uk-checkbox" name="consent" value="1" id="<?php echo $consentId; ?>" required>
+                            <?php echo $consentText . $privacyHtml; ?></label>
+                    </div>
+                    <div class="uk-margin-small">
+                        <button type="submit" name="subscribe" value="1" class="uk-button uk-button-primary uk-width-1-1">
+                            <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_SUBSCRIBE'); ?>
+                        </button>
+                    </div>
+                    <div class="uk-text-right">
+                        <button type="submit" name="unsubscribe" value="1" class="uk-button uk-button-text uk-button-small" formnovalidate>
+                            <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_UNSUBSCRIBE'); ?>
+                        </button>
+                    </div>
+                    <?php echo HTMLHelper::_('form.token'); ?>
+                </form>
+            <?php endif; ?>
+            <?php if ($tgShown) : ?>
+                <p class="uk-margin-top"><?php echo Text::_($emailOn ? 'MOD_NEWSLETTER_SUBSCRIPTION_TG_PROMPT_OR' : 'MOD_NEWSLETTER_SUBSCRIPTION_TG_PROMPT'); ?></p>
+                <a class="uk-button uk-button-default uk-width-1-1" href="<?php echo $tgHref; ?>" target="_blank" rel="noopener">
+                    <?php echo $tgSvg; ?>
+                    <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_SUBSCRIBE'); ?>
+                </a>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+<?php else : ?>
+<?php /* Bootstrap templates (Cassiopeia etc.) and others: Bootstrap classes where available, neutral fallback styles in css/style.css. */ ?>
 <div class="newsletter_subscription">
     <input type="checkbox" id="<?php echo $moduleId; ?>">
-    <label for="<?php echo $moduleId; ?>" class="btn btn-primary w-100"><?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_TOGGLE'); ?></label>
-    <div class="wrapper">
-        <label for="<?php echo $moduleId; ?>"><span class="cancel-icon icon-cancel-2" aria-hidden="true"></span></label>
-        <div class="icon"><span class="icon-mail" aria-hidden="true"></span></div>
+    <label for="<?php echo $moduleId; ?>" class="btn btn-primary nl-button nl-block"><?php echo $title; ?></label>
+    <div class="wrapper" role="dialog" aria-label="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>">
+        <label for="<?php echo $moduleId; ?>" class="cancel-icon" aria-label="<?php echo htmlspecialchars(Text::_('JCLOSE'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo $closeSvg; ?></label>
+        <div class="icon"><?php echo sprintf($mailSvg, 55); ?></div>
         <div class="content">
-            <header><?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_TOGGLE'); ?></header>
+            <header><?php echo $title; ?></header>
             <?php if ($emailOn) : ?>
                 <p><?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_INTRO'); ?></p>
             <?php endif; ?>
         </div>
         <?php if ($emailOn) : ?>
-            <form action="<?php echo htmlspecialchars($formAction, ENT_QUOTES, 'UTF-8'); ?>" method="post">
+            <form action="<?php echo $action; ?>" method="post">
                 <div class="field">
-                    <label for="<?php echo $emailId; ?>" class="visually-hidden"><?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_LABEL'); ?></label>
-                    <input type="email" class="email" name="email" id="<?php echo $emailId; ?>" autocomplete="email"
-                           placeholder="<?php echo htmlspecialchars(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_PLACEHOLDER'), ENT_QUOTES, 'UTF-8'); ?>" required>
+                    <input type="email" class="email form-control nl-input" name="email" id="<?php echo $emailId; ?>" autocomplete="email"
+                           aria-label="<?php echo $emailLabel; ?>" placeholder="<?php echo $placeholder; ?>" required>
+                </div>
+                <div class="field consent">
+                    <label for="<?php echo $consentId; ?>"><input type="checkbox" class="form-check-input" name="consent" value="1" id="<?php echo $consentId; ?>" required>
+                        <?php echo $consentText . $privacyHtml; ?></label>
                 </div>
                 <div class="field">
-                    <button type="submit" name="subscribe" value="1" class="custom-button">
-                        <span class="icon-mail" aria-hidden="true"></span>
+                    <button type="submit" name="subscribe" value="1" class="custom-button btn btn-primary nl-button nl-block">
+                        <?php echo sprintf($mailSvg, 20); ?>
                         <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_SUBSCRIBE'); ?>
                     </button>
-                    <button type="submit" name="unsubscribe" value="1" class="link">
+                    <button type="submit" name="unsubscribe" value="1" class="link" formnovalidate>
                         <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_UNSUBSCRIBE'); ?>
                     </button>
                 </div>
@@ -53,10 +120,11 @@ $emailId  = 'newsletter-email-' . (int) $module->id;
             <div class="mar-bot">
                 <?php echo Text::_($emailOn ? 'MOD_NEWSLETTER_SUBSCRIPTION_TG_PROMPT_OR' : 'MOD_NEWSLETTER_SUBSCRIPTION_TG_PROMPT'); ?>
             </div>
-            <a class="custom-button" href="<?php echo htmlspecialchars($tgLink, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener">
-                <svg class="tg-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            <a class="custom-button btn btn-primary nl-button nl-block" href="<?php echo $tgHref; ?>" target="_blank" rel="noopener">
+                <?php echo $tgSvg; ?>
                 <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_SUBSCRIBE'); ?>
             </a>
         <?php endif; ?>
     </div>
 </div>
+<?php endif; ?>

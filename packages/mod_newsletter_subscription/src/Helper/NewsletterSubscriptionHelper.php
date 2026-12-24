@@ -25,9 +25,15 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
      */
     private static bool $loggerRegistered = false;
 
-    public function subscribe(string $email, Registry $params, CMSApplicationInterface $app): void
+    public function subscribe(string $email, Registry $params, CMSApplicationInterface $app, bool $consent = false): void
     {
         $email = trim($email);
+
+        if (!$consent) {
+            $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_CONSENT_REQUIRED'), 'error');
+
+            return;
+        }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_INVALID_EMAIL'), 'error');
@@ -41,14 +47,16 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             return;
         }
 
-        $db = $this->getDatabase();
+        $db        = $this->getDatabase();
+        $consentAt = Factory::getDate()->toSql();
 
         try {
             $query = $db->getQuery(true)
                 ->insert($db->quoteName('#__newsletter_subscribers'))
-                ->columns([$db->quoteName('email')])
-                ->values(':email')
-                ->bind(':email', $email);
+                ->columns($db->quoteName(['email', 'consent_at']))
+                ->values(':email, :consent')
+                ->bind(':email', $email)
+                ->bind(':consent', $consentAt);
             $db->setQuery($query)->execute();
         } catch (\RuntimeException $e) {
             $this->log($e->getMessage(), Log::ERROR);

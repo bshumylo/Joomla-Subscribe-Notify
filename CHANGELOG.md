@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Consent to personal data processing.** The email form now has a required, unticked checkbox with a consent text (editable, default text in en-GB and uk-UA) and an optional link to the privacy policy. The server refuses a subscription without consent, and the time of consent is stored in a new `consent_at` column (existing subscribers keep working; their value is empty). Update SQL `2.2.0.sql` adds the column.
+- **Module follows the site design.** On YOOtheme templates the pop-up is a UIkit modal with UIkit buttons and fields (works in dark sections and above the sticky header); on Bootstrap templates (Cassiopeia) it uses Bootstrap classes and the template's colours; other templates get neutral fallback styles. New setting "Look of the pop-up" (Automatic / UIkit / Bootstrap). Icons are inline SVG, so no icon font is needed.
+- **Announcements of YOOtheme builder articles** now contain a description: the text of the builder elements, or the article's meta description if there is none, in Telegram, Mattermost and email.
+
 ### Changed
 
 - Every setting of the plugin and the module now has a short hint, shown with the "Toggle Inline Help" button: what to enter, where to get it (Telegram bot token and channel, Mattermost webhook) and the default.
