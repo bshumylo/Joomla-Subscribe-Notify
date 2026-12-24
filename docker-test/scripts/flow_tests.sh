@@ -16,13 +16,16 @@ C=$(docker ps -q --filter "name=joomla-test" | head -1)
     rm -f cj.txt
 
     step "1 subscribe duplicate (flow-test already in DB) -> expect already-subscribed info"
-    post "subscribe=1&email=flow-test@example.com"
+    post "subscribe=1&consent=1&email=flow-test@example.com"
 
     step "2 subscribe new address -> expect success"
-    post "subscribe=1&email=second@example.com"
+    post "subscribe=1&consent=1&email=second@example.com"
 
     step "3 invalid email with valid token -> expect invalid email error"
-    post "subscribe=1&email=not-an-email"
+    post "subscribe=1&consent=1&email=not-an-email"
+
+    step "3b subscribe without consent -> expect consent error"
+    post "subscribe=1&email=third@example.com"
 
     step "4 unsubscribe existing -> expect success"
     post "unsubscribe=1&email=second@example.com"

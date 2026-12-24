@@ -6,11 +6,12 @@
  * loaded: the module uses UIkit components instead.
  */
 .newsletter_subscription {
+  /* Bootstrap 5.3 variables first, then Cassiopeia's own, then neutral defaults. */
   --nl-accent: var(--bs-primary, var(--template-bg-dark, #009CA6));
-  --nl-bg: var(--bs-body-bg, Canvas);
-  --nl-fg: var(--bs-body-color, CanvasText);
-  --nl-border: var(--bs-border-color, #ccc);
-  --nl-radius: var(--bs-border-radius, 5px);
+  --nl-bg: var(--bs-body-bg, var(--body-bg, Canvas));
+  --nl-fg: var(--bs-body-color, var(--body-color, CanvasText));
+  --nl-border: var(--bs-border-color, var(--border-color, #ccc));
+  --nl-radius: var(--bs-border-radius, var(--border-radius, 5px));
 }
 .newsletter_subscription .nl-svg {
   vertical-align: -0.2em;
@@ -42,7 +43,16 @@
   transition: opacity 0.3s ease, top 0.3s ease, visibility 0.3s;
 }
 .newsletter_subscription > input[type="checkbox"] {
-  display: none;
+  /* Visually hidden but focusable, so the pop-up opens from the keyboard (Space). */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.newsletter_subscription > input[type="checkbox"]:focus-visible + label {
+  outline: 2px solid var(--nl-accent);
+  outline-offset: 2px;
 }
 .newsletter_subscription > input[type="checkbox"]:checked ~ .wrapper {
   opacity: 1;

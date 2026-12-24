@@ -136,4 +136,36 @@ class NewArticleNotificationsTest extends TestCase
 
         $this->assertArrayHasKey('onContentAfterSave', $events);
     }
+
+    public function testBuilderContentWithCommentInsideHtmlIsNotCutOff(): void
+    {
+        $layout  = ['type' => 'layout', 'children' => [['type' => 'text', 'props' => ['content' => '<p>A</p><!-- note --><p>B</p>']]]];
+        $article = (object) ['introtext' => '<!-- ' . json_encode($layout) . ' -->', 'fulltext' => ''];
+
+        $this->assertSame('A B', $this->callPrivate($this->plugin(), 'getPlainIntro', [$article]));
+        $this->assertSame('<p>A B</p>', $this->callPrivate($this->plugin(), 'getEmailIntro', [$article]));
+    }
+
+    public function testBuilderTextSkipsScriptStyleAndDisabledElements(): void
+    {
+        $layout = ['type' => 'layout', 'children' => [
+            ['type' => 'text', 'props' => ['content' => '<style>.a{color:red}</style><script>var k=1;</script><p>Visible</p>']],
+            ['type' => 'text', 'props' => ['status' => 'disabled', 'content' => 'Secret draft'], 'children' => [
+                ['type' => 'text', 'props' => ['content' => 'Secret child']],
+            ]],
+        ]];
+        $article = (object) ['introtext' => '<!-- ' . json_encode($layout) . ' -->', 'fulltext' => ''];
+
+        $this->assertSame('Visible', $this->callPrivate($this->plugin(), 'getPlainIntro', [$article]));
+    }
+
+    public function testEmailIntroKeepsImageOnlyIntro(): void
+    {
+        $article = (object) ['introtext' => '<p><img src="https://example.org/a.jpg" alt=""></p>', 'fulltext' => '', 'metadesc' => ''];
+
+        $this->assertSame(
+            '<p><img src="https://example.org/a.jpg" alt=""></p>',
+            $this->callPrivate($this->plugin(), 'getEmailIntro', [$article])
+        );
+    }
 }
