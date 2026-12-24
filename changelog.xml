@@ -3,6 +3,22 @@
     <changelog>
         <element>pkg_subscription_and_notifications</element>
         <type>package</type>
+        <version>2.2.0</version>
+        <addition>
+            <item>The email form has a required consent checkbox for personal data processing, with an editable consent text and a link to the privacy policy. The server refuses a subscription without consent and stores the time of consent (new consent_at column; existing subscribers keep working).</item>
+            <item>The module follows the site design: a UIkit modal with UIkit buttons and fields on YOOtheme templates, Bootstrap classes on Cassiopeia and neutral fallback styles elsewhere. New setting "Look of the pop-up". The pop-up works in dark sections and above sticky headers, icons are inline SVG.</item>
+        </addition>
+        <change>
+            <item>Announcements of articles built with the YOOtheme page builder now contain a description (the text of the builder elements, or the meta description) in Telegram, Mattermost and email; the builder layout is no longer put into the email.</item>
+            <item>Every setting of the plugin and the module has a short hint, and the English and Ukrainian texts are complete.</item>
+        </change>
+        <note>
+            <item>A template override of the module's default.php must get the consent checkbox (name "consent", value 1), otherwise subscriptions are refused.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>pkg_subscription_and_notifications</element>
+        <type>package</type>
         <version>2.1.1</version>
         <change>
             <item>The extension description shown in the administrator is now a single short sentence instead of a long text with keywords and implementation details.</item>
