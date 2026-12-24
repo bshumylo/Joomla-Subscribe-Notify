@@ -2,7 +2,7 @@
 <extension type="package" method="upgrade">
     <name>Subscribe &amp; Notify</name>
     <packagename>subscription_and_notifications</packagename>
-    <version>2.1.0</version>
+    <version>2.1.1</version>
     <creationDate>2026-12-18</creationDate>
     <author>Bohdan Shumylo</author>
     <authorEmail>bshumylo@duck.com</authorEmail>
@@ -11,7 +11,7 @@
     <packagerurl>https://github.com/bshumylo</packagerurl>
     <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo</copyright>
     <license>GNU General Public License version 3 or later; see LICENSE</license>
-    <description>Subscribe &amp; Notify — newsletter subscription and new article notifications for Joomla. Visitors subscribe by email or Telegram through the subscription module; the content plugin automatically announces every newly published article by email, Telegram and Mattermost (incoming webhook). Subscribers are stored in the site database. Keywords: newsletter, subscribe, subscription, notification, email, Telegram, Mattermost, alerts.</description>
+    <description>Newsletter subscription and new article notifications by email, Telegram and Mattermost.</description>
     <scriptfile>pkg_script.php</scriptfile>
     <changelogurl>https://raw.githubusercontent.com/bshumylo/Joomla-Subscribe-Notify/main/changelog.xml</changelogurl>
     <files folder="packages">
