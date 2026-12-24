@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-24
+
 ### Added
 
 - **Consent to personal data processing.** The email form now has a required, unticked checkbox with a consent text (editable, default text in en-GB and uk-UA) and an optional link to the privacy policy. The server refuses a subscription without consent, and the time of consent is stored in a new `consent_at` column (existing subscribers keep working; their value is empty). Update SQL `2.2.0.sql` adds the column.
