@@ -42,23 +42,28 @@
         <fields name="params">
             <fieldset name="basic">
                 <field name="email" type="radio" default="0" layout="joomla.form.field.radio.switcher"
-                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_EMAIL_LABEL">
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_EMAIL_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_EMAIL_DESC">
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
                 </field>
                 <field name="tg" type="radio" default="0" layout="joomla.form.field.radio.switcher"
-                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_TG_LABEL">
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_TG_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_TG_DESC">
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
                 </field>
                 <field name="subject" type="text"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_SUBJECT_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_SUBJECT_DESC"
                        hint="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_SUBJECT_HINT"/>
                 <field name="message" type="textarea" rows="10" filter="safehtml"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_MESSAGE_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_MESSAGE_DESC"
                        hint="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_MESSAGE_HINT"/>
                 <field name="link" type="url" filter="url"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_LINK_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_LINK_DESC"
                        hint="https://t.me/channel"/>
             </fieldset>
         </fields>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="package" method="upgrade">
-    <name>Subscribe &amp; Notify</name>
+    <name>PKG_SUBSCRIPTION_AND_NOTIFICATIONS</name>
     <packagename>subscription_and_notifications</packagename>
     <version>2.1.1</version>
     <creationDate>2026-12-18</creationDate>
@@ -11,9 +11,13 @@
     <packagerurl>https://github.com/bshumylo</packagerurl>
     <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo</copyright>
     <license>GNU General Public License version 3 or later; see LICENSE</license>
-    <description>Newsletter subscription and new article notifications by email, Telegram and Mattermost.</description>
+    <description>PKG_SUBSCRIPTION_AND_NOTIFICATIONS_XML_DESCRIPTION</description>
     <scriptfile>pkg_script.php</scriptfile>
     <changelogurl>https://raw.githubusercontent.com/bshumylo/Joomla-Subscribe-Notify/main/changelog.xml</changelogurl>
+    <languages folder="language">
+        <language tag="en-GB">en-GB/pkg_subscription_and_notifications.sys.ini</language>
+        <language tag="uk-UA">uk-UA/pkg_subscription_and_notifications.sys.ini</language>
+    </languages>
     <files folder="packages">
         <file type="module" client="site" id="newsletter_subscription">mod_newsletter_subscription.zip</file>
         <file type="plugin" group="content" id="new_article_notifications">plg_content_new_article_notifications.zip</file>

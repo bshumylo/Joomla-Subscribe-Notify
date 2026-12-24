@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Every setting of the plugin and the module now has a short hint, shown with the "Toggle Inline Help" button: what to enter, where to get it (Telegram bot token and channel, Mattermost webhook) and the default.
+- Complete English (en-GB) and Ukrainian (uk-UA) texts: the package name and description are now translatable, field hints are translatable, and the extension names are consistent.
+
 ## [2.1.1] - 2026-12-24
 
 ### Changed

@@ -26,28 +26,35 @@
         <fields name="params">
             <fieldset name="basic">
                 <field name="send_emails" type="radio" default="0" layout="joomla.form.field.radio.switcher"
-                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_EMAILS_LABEL">
+                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_EMAILS_LABEL"
+                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_EMAILS_DESC">
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
                 </field>
                 <field name="newsletter" type="text"
                        label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_NEWSLETTER_LABEL"
-                       hint="MySite Newsletter"/>
+                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_NEWSLETTER_DESC"
+                       hint="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_NEWSLETTER_HINT"/>
                 <field name="bccmax" type="number" default="50" min="1" max="500" step="1"
-                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_BCCMAX_LABEL"/>
+                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_BCCMAX_LABEL"
+                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_BCCMAX_DESC"/>
                 <field name="send_tg" type="radio" default="0" layout="joomla.form.field.radio.switcher"
-                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_TG_LABEL">
+                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_TG_LABEL"
+                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_TG_DESC">
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
                 </field>
                 <field name="token" type="text"
                        label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_TOKEN_LABEL"
+                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_TOKEN_DESC"
                        hint="123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"/>
                 <field name="channel" type="text"
                        label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_CHANNEL_LABEL"
+                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_CHANNEL_DESC"
                        hint="@channel"/>
                 <field name="send_mm" type="radio" default="0" layout="joomla.form.field.radio.switcher"
-                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_MM_LABEL">
+                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_MM_LABEL"
+                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_MM_DESC">
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
                 </field>
@@ -56,7 +63,8 @@
                        description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_MM_WEBHOOK_DESC"
                        hint="https://mattermost.example.com/hooks/xxxxxxxxxxxxxxxxxxxxxxxxxx"/>
                 <field name="cat_id" type="category" extension="com_content" multiple="true" size="10" default=""
-                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_CATID_LABEL"/>
+                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_CATID_LABEL"
+                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_CATID_DESC"/>
             </fieldset>
         </fields>
     </config>
