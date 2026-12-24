@@ -67,9 +67,32 @@ return new class () implements InstallerScriptInterface {
             return true;
         }
 
-        $this->migrateLegacyFile(Factory::getContainer()->get(DatabaseInterface::class));
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+
+        $this->ensureConsentColumn($db);
+        $this->migrateLegacyFile($db);
 
         return true;
+    }
+
+    /**
+     * Reinstalling over a table kept from 2.1.x skips the 2.2.0 update SQL, so
+     * make sure the consent_at column exists.
+     */
+    private function ensureConsentColumn(DatabaseInterface $db): void
+    {
+        try {
+            $columns = $db->getTableColumns('#__newsletter_subscribers');
+
+            if ($columns && !isset($columns['consent_at'])) {
+                $table = $db->quoteName('#__newsletter_subscribers');
+                $col   = $db->quoteName('consent_at');
+                $type  = $db->getServerType() === 'postgresql' ? 'timestamp without time zone' : 'datetime';
+                $db->setQuery("ALTER TABLE $table ADD COLUMN $col $type NULL DEFAULT NULL")->execute();
+            }
+        } catch (\Throwable $e) {
+            Log::add('mod_newsletter_subscription: cannot add consent_at: ' . $e->getMessage(), Log::ERROR, 'mod_newsletter_subscription');
+        }
     }
 
     private function migrateLegacyFile(DatabaseInterface $db): void

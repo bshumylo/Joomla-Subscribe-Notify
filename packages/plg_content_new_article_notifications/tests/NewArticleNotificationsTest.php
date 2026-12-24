@@ -69,10 +69,103 @@ class NewArticleNotificationsTest extends TestCase
         );
     }
 
+    private function builderJson(): string
+    {
+        return '<!-- ' . json_encode([
+            'type' => 'layout',
+            'children' => [['type' => 'section', 'children' => [['type' => 'row', 'children' => [['type' => 'column', 'children' => [
+                ['type' => 'text', 'props' => ['content' => '<p>Hello &amp; <b>world</b></p>']],
+                ['type' => 'headline', 'props' => ['content' => 'Title']],
+                ['type' => 'divider'],
+            ]]]]]]],
+        ]) . ' -->';
+    }
+
+    public function testPlainIntroFromBuilderLayout(): void
+    {
+        $article = (object) ['introtext' => $this->builderJson(), 'fulltext' => '', 'metadesc' => 'Meta'];
+
+        $this->assertSame('Hello & world Title', $this->callPrivate($this->plugin(), 'getPlainIntro', [$article]));
+    }
+
+    public function testPlainIntroMalformedBuilderJsonIsEmpty(): void
+    {
+        $article = (object) ['introtext' => '<!-- {"type":"layout","children":[ -->', 'fulltext' => '', 'metadesc' => ''];
+
+        $this->assertSame('', $this->callPrivate($this->plugin(), 'getPlainIntro', [$article]));
+    }
+
+    public function testPlainIntroFallsBackToMetaDescription(): void
+    {
+        $article = (object) ['introtext' => '<!-- {"type":"layout"} -->', 'fulltext' => '', 'metadesc' => '  Опис  <b>сторінки</b> '];
+
+        $this->assertSame('Опис сторінки', $this->callPrivate($this->plugin(), 'getPlainIntro', [$article]));
+    }
+
+    public function testPlainIntroNormalArticleIgnoresMetaDescription(): void
+    {
+        $article = (object) ['introtext' => '<p>Текст</p>', 'fulltext' => '', 'metadesc' => 'Meta'];
+
+        $this->assertSame('Текст', $this->callPrivate($this->plugin(), 'getPlainIntro', [$article]));
+    }
+
+    public function testStripBuilderCommentsRemovesComment(): void
+    {
+        $html = $this->callPrivate($this->plugin(), 'stripBuilderComments', ['<p>A</p>' . $this->builderJson()]);
+
+        $this->assertSame('<p>A</p>', $html);
+    }
+
+    public function testEmailIntroKeepsNormalHtmlAndStripsComment(): void
+    {
+        $article = (object) ['introtext' => '<p>A</p><!-- {"x":1} -->', 'fulltext' => '', 'metadesc' => ''];
+
+        $this->assertSame('<p>A</p>', $this->callPrivate($this->plugin(), 'getEmailIntro', [$article]));
+    }
+
+    public function testEmailIntroUsesPlainTextForBuilderOnlyArticle(): void
+    {
+        $article = (object) ['introtext' => $this->builderJson(), 'fulltext' => '', 'metadesc' => ''];
+
+        $this->assertSame('<p>Hello &amp; world Title</p>', $this->callPrivate($this->plugin(), 'getEmailIntro', [$article]));
+    }
+
     public function testSubscribedEventsMapping(): void
     {
         $events = NewArticleNotifications::getSubscribedEvents();
 
         $this->assertArrayHasKey('onContentAfterSave', $events);
+    }
+
+    public function testBuilderContentWithCommentInsideHtmlIsNotCutOff(): void
+    {
+        $layout  = ['type' => 'layout', 'children' => [['type' => 'text', 'props' => ['content' => '<p>A</p><!-- note --><p>B</p>']]]];
+        $article = (object) ['introtext' => '<!-- ' . json_encode($layout) . ' -->', 'fulltext' => ''];
+
+        $this->assertSame('A B', $this->callPrivate($this->plugin(), 'getPlainIntro', [$article]));
+        $this->assertSame('<p>A B</p>', $this->callPrivate($this->plugin(), 'getEmailIntro', [$article]));
+    }
+
+    public function testBuilderTextSkipsScriptStyleAndDisabledElements(): void
+    {
+        $layout = ['type' => 'layout', 'children' => [
+            ['type' => 'text', 'props' => ['content' => '<style>.a{color:red}</style><script>var k=1;</script><p>Visible</p>']],
+            ['type' => 'text', 'props' => ['status' => 'disabled', 'content' => 'Secret draft'], 'children' => [
+                ['type' => 'text', 'props' => ['content' => 'Secret child']],
+            ]],
+        ]];
+        $article = (object) ['introtext' => '<!-- ' . json_encode($layout) . ' -->', 'fulltext' => ''];
+
+        $this->assertSame('Visible', $this->callPrivate($this->plugin(), 'getPlainIntro', [$article]));
+    }
+
+    public function testEmailIntroKeepsImageOnlyIntro(): void
+    {
+        $article = (object) ['introtext' => '<p><img src="https://example.org/a.jpg" alt=""></p>', 'fulltext' => '', 'metadesc' => ''];
+
+        $this->assertSame(
+            '<p><img src="https://example.org/a.jpg" alt=""></p>',
+            $this->callPrivate($this->plugin(), 'getEmailIntro', [$article])
+        );
     }
 }

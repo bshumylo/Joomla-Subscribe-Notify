@@ -61,6 +61,21 @@
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_MESSAGE_LABEL"
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_MESSAGE_DESC"
                        hint="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_MESSAGE_HINT"/>
+                <field name="consent_text" type="textarea" rows="3" filter="safehtml"
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_CONSENT_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_CONSENT_DESC"
+                       hint="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_CONSENT_HINT"/>
+                <field name="privacy_link" type="url" filter="url"
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_DESC"
+                       hint="https://example.com/privacy-policy"/>
+                <field name="framework" type="list" default="auto"
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_FRAMEWORK_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_FRAMEWORK_DESC">
+                    <option value="auto">MOD_NEWSLETTER_SUBSCRIPTION_FRAMEWORK_AUTO</option>
+                    <option value="uikit">MOD_NEWSLETTER_SUBSCRIPTION_FRAMEWORK_UIKIT</option>
+                    <option value="default">MOD_NEWSLETTER_SUBSCRIPTION_FRAMEWORK_DEFAULT</option>
+                </field>
                 <field name="link" type="url" filter="url"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_LINK_LABEL"
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_LINK_DESC"

@@ -1,129 +1,164 @@
-.newsletter_subscription .wrapper{
+/*
+ * Newsletter subscription module: styles for non-UIkit templates.
+ * Colours, radius and fonts come from the template's Bootstrap variables when
+ * they exist and fall back to the browser's own colours (Canvas/CanvasText) and
+ * a neutral teal accent otherwise. On YOOtheme templates this file is not
+ * loaded: the module uses UIkit components instead.
+ */
+.newsletter_subscription {
+  /* Bootstrap 5.3 variables first, then Cassiopeia's own, then neutral defaults. */
+  --nl-accent: var(--bs-primary, var(--template-bg-dark, #009CA6));
+  --nl-bg: var(--bs-body-bg, var(--body-bg, Canvas));
+  --nl-fg: var(--bs-body-color, var(--body-color, CanvasText));
+  --nl-border: var(--bs-border-color, var(--border-color, #ccc));
+  --nl-radius: var(--bs-border-radius, var(--border-radius, 5px));
+}
+.newsletter_subscription .nl-svg {
+  vertical-align: -0.2em;
+}
+.newsletter_subscription .wrapper {
   position: fixed;
-  top: 50%;
+  top: 40%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: white;
-  border-radius: 5px;
-  box-shadow: 0px 10px 15px rgba(0,0,0,0.1);
-  z-index: 5;
+  background: var(--nl-bg);
+  color: var(--nl-fg);
+  border-radius: var(--nl-radius);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  /* Above sticky headers and offcanvas menus. */
+  z-index: 1060;
   padding: 30px;
   text-align: center;
-  max-width: 400px;
+  max-width: min(400px, 94vw);
   width: 100%;
+  max-height: 94vh;
+  overflow-y: auto;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   flex-direction: column;
-  top: 40%;
   opacity: 0;
   pointer-events: none;
-  transition: all 0.3s ease;
+  visibility: hidden;
+  transition: opacity 0.3s ease, top 0.3s ease, visibility 0.3s;
 }
-.newsletter_subscription > input[type="checkbox"]{
-  display: none;
+.newsletter_subscription > input[type="checkbox"] {
+  /* Visually hidden but focusable, so the pop-up opens from the keyboard (Space). */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
 }
-.newsletter_subscription > input[type="checkbox"]:checked ~ .wrapper{
+.newsletter_subscription > input[type="checkbox"]:focus-visible + label {
+  outline: 2px solid var(--nl-accent);
+  outline-offset: 2px;
+}
+.newsletter_subscription > input[type="checkbox"]:checked ~ .wrapper {
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
   top: 50%;
 }
-.newsletter_subscription .wrapper .cancel-icon{
+.newsletter_subscription .wrapper .cancel-icon {
   position: absolute;
   right: 20px;
   top: 20px;
-  color: #009CA6;
+  color: var(--nl-accent);
   cursor: pointer;
 }
-.newsletter_subscription .wrapper .cancel-icon:hover{
-  color: #98dadd;
+.newsletter_subscription .wrapper .cancel-icon:hover {
+  opacity: 0.7;
 }
-.newsletter_subscription .wrapper .icon{
+.newsletter_subscription .wrapper .icon {
   height: 110px;
   width: 110px;
   position: relative;
-  background: linear-gradient(136deg, #ddfdff 0%, #009CA6 100%);
-  line-height: 110px;
+  background: var(--nl-accent);
   border-radius: 50%;
-  color: white;
-  font-size: 55px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.newsletter_subscription .wrapper .icon span {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-.newsletter_subscription .wrapper .content{
+.newsletter_subscription .wrapper .content {
   margin: 20px 0;
 }
-.newsletter_subscription .wrapper .content header{
-  font-size: 30px;
+.newsletter_subscription .wrapper .content header {
+  font-size: 1.75rem;
   font-weight: 600;
   margin-bottom: 10px;
 }
-.newsletter_subscription .wrapper .content p{
-  color: #333;
-  font-size: 16px;
-  margin-left: -3px;
+.newsletter_subscription .wrapper .content p {
+  font-size: 1rem;
+  margin: 0;
 }
-.newsletter_subscription form{
+.newsletter_subscription form {
   width: 98%;
 }
-.newsletter_subscription form .field{
-  height: 45px;
+.newsletter_subscription form .field {
   width: 100%;
   margin-bottom: 12px;
 }
-.newsletter_subscription form .field input{
+/* Fallbacks with zero specificity: Bootstrap's .btn / .form-control override them. */
+:where(.newsletter_subscription .nl-input) {
+  display: block;
   width: 100%;
-  height: 100%;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+  min-height: 45px;
+  border: 1px solid var(--nl-border);
+  border-radius: var(--nl-radius);
   padding: 0 15px;
-  outline: none;
-  font-size: 17px;
-  transition: all 0.3s ease;
+  font: inherit;
+  background: var(--nl-bg);
+  color: var(--nl-fg);
   box-sizing: border-box;
 }
-.newsletter_subscription form .field input:focus{
-  border-color: #009CA6;
+:where(.newsletter_subscription .nl-button) {
+  display: inline-block;
+  padding: 0.6em 1em;
+  border: 1px solid var(--nl-accent);
+  border-radius: var(--nl-radius);
+  background: var(--nl-accent);
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
 }
-.newsletter_subscription .custom-button {
+:where(.newsletter_subscription .nl-button:hover) {
+  opacity: 0.85;
+  color: #fff;
+  text-decoration: none;
+}
+.newsletter_subscription .nl-block {
   display: block;
-  height: 47px;
-  line-height: 47px;
   width: 100%;
-  border: none;
-  border-radius: 5px;
-  background: linear-gradient(136deg, #98dadd 0%, #009CA6 100%);
-  text-decoration: none;
-  color: white;
-  font-size: 20px;
-  font-weight: 500;
+  box-sizing: border-box;
 }
-.newsletter_subscription .custom-button:hover, 
-.newsletter_subscription .custom-button:active,
-.newsletter_subscription .custom-button:visited {
-  background: linear-gradient(136deg, #98dadd80 0%, #009ba680 100%);
-  color: white;
-  text-decoration: none;
-}
-.newsletter_subscription .tg-icon{
-  padding-right: 2px; 
-  height: 18px; 
+.newsletter_subscription .tg-icon {
+  padding-right: 2px;
+  height: 18px;
 }
 .newsletter_subscription .link {
   border: none;
   background-color: transparent;
-  color: #009CA6;
+  color: var(--nl-accent);
   text-decoration: underline;
   padding: 0;
   float: right;
-  font-size: 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
 }
 .newsletter_subscription .link:hover {
-  color: #98dadd;
+  opacity: 0.7;
 }
 .newsletter_subscription .mar-bot {
   margin-bottom: 20px;
+}
+.newsletter_subscription form .field.consent {
+  text-align: left;
+  font-size: 0.85rem;
+}
+.newsletter_subscription form .field.consent a {
+  color: var(--nl-accent);
 }

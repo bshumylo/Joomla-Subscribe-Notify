@@ -21,10 +21,33 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $data = parent::getLayoutData();
 
         $data['formAction'] = Uri::getInstance()->toString(['path', 'query']);
+        $data['framework']  = $this->detectFramework($data['params']);
 
         $this->handleSubmission($data['params']);
 
         return $data;
+    }
+
+    /**
+     * Which markup the module should use: "uikit" (YOOtheme Pro and other UIkit
+     * templates) or "default" (Bootstrap templates such as Cassiopeia, and any
+     * other template, with neutral fallback styles).
+     */
+    private function detectFramework($params): string
+    {
+        $setting = (string) $params->get('framework', 'auto');
+
+        if ($setting === 'uikit' || $setting === 'default') {
+            return $setting;
+        }
+
+        $template = $this->getApplication()->getTemplate(true);
+        $names    = [
+            strtolower((string) ($template->template ?? '')),
+            strtolower((string) ($template->parent ?? '')),
+        ];
+
+        return \in_array('yootheme', $names, true) ? 'uikit' : 'default';
     }
 
     private function handleSubmission($params): void
@@ -56,7 +79,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $helper = $this->getHelperFactory()->getHelper('NewsletterSubscriptionHelper');
 
         if ($subscribe) {
-            $helper->subscribe($email, $params, $app);
+            $helper->subscribe($email, $params, $app, $input->post->getInt('consent', 0) === 1);
         } else {
             $helper->unsubscribe($email, $app);
         }

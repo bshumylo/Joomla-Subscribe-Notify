@@ -107,17 +107,161 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
         return Uri::root() . ltrim($intro, '/');
     }
 
+    /**
+     * Splits page builder layouts out of an HTML string. YOOtheme Pro keeps its
+     * layout as one JSON object inside an HTML comment; the JSON may itself contain
+     * "-->" (inside an HTML element), so the end of the comment is the first "-->"
+     * after which the text decodes as JSON.
+     *
+     * @return  array{0: string, 1: array<int, array<mixed>>}  HTML without builder comments, decoded layouts.
+     */
+    private function splitBuilderLayouts(string $html): array
+    {
+        $layouts = [];
+        $offset  = 0;
+
+        while (preg_match('/<!--\s*\{/', $html, $m, PREG_OFFSET_CAPTURE, $offset)) {
+            $start = $m[0][1];
+            $pos   = $start;
+            $found = false;
+
+            for ($tries = 0; $tries < 50 && ($end = strpos($html, '-->', $pos)) !== false; $tries++) {
+                $data = json_decode(trim(substr($html, $start + 4, $end - $start - 4)), true);
+
+                if (\is_array($data)) {
+                    $layouts[] = $data;
+                    $html      = substr($html, 0, $start) . substr($html, $end + 3);
+                    $found     = true;
+                    break;
+                }
+
+                $pos = $end + 3;
+            }
+
+            if (!$found) {
+                $offset = $start + 4;
+            }
+        }
+
+        return [$html, $layouts];
+    }
+
+    /**
+     * Removes the builder layout and any other HTML comment.
+     */
+    private function stripBuilderComments(string $html): string
+    {
+        [$html] = $this->splitBuilderLayouts($html);
+
+        return (string) preg_replace('/<!--.*?-->/s', '', $html);
+    }
+
+    /**
+     * Visible plain text of an HTML fragment: no tags, no script/style contents,
+     * entities decoded, whitespace collapsed.
+     */
+    private function htmlToText(string $html): string
+    {
+        $html = (string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', $html);
+
+        // Block-level tags become spaces so "<p>A</p><p>B</p>" reads "A B", not "AB".
+        $html = (string) preg_replace('#</?(?:p|div|br|li|ul|ol|h[1-6]|tr|td|th|blockquote)\b[^>]*>#i', ' ', $html);
+
+        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8')));
+    }
+
     private function getPlainIntro(object $article, int $maxLength = 490): string
     {
-        $text = trim(strip_tags((string) $article->introtext));
+        $introtext = (string) ($article->introtext ?? '');
+        $fulltext  = (string) ($article->fulltext ?? '');
+
+        $text   = $this->htmlToText($this->stripBuilderComments($introtext));
+        $suffix = trim($this->stripBuilderComments($fulltext)) !== '';
+
+        if ($text === '') {
+            $text   = $this->getBuilderText($introtext) ?: $this->getBuilderText($fulltext);
+            $suffix = false;
+        }
+
+        if ($text === '') {
+            $text   = $this->htmlToText((string) ($article->metadesc ?? ''));
+            $suffix = false;
+        }
 
         if (mb_strlen($text) > $maxLength) {
             $text = mb_substr($text, 0, $maxLength) . '...';
-        } elseif (trim((string) $article->fulltext) !== '') {
+        } elseif ($suffix) {
             $text .= '...';
         }
 
         return $text;
+    }
+
+    /**
+     * Readable text of a page builder layout stored as a JSON HTML comment
+     * (collects every "props.content" string). Never throws.
+     */
+    private function getBuilderText(string $html): string
+    {
+        [, $layouts] = $this->splitBuilderLayouts($html);
+
+        $parts = [];
+
+        foreach ($layouts as $layout) {
+            $this->collectBuilderContent($layout, $parts);
+        }
+
+        return implode(' ', $parts);
+    }
+
+    /**
+     * @param   array<mixed>  $node   Builder node.
+     * @param   string[]      $parts  Collected text fragments.
+     */
+    private function collectBuilderContent(array $node, array &$parts, int $depth = 0): void
+    {
+        // Elements switched off in the builder are not shown on the site, so they are not announced either.
+        if (($node['props']['status'] ?? '') === 'disabled') {
+            return;
+        }
+
+        $content = $node['props']['content'] ?? null;
+
+        if (\is_string($content)) {
+            $plain = $this->htmlToText($content);
+
+            if ($plain !== '') {
+                $parts[] = $plain;
+            }
+        }
+
+        if ($depth > 50 || !\is_array($node['children'] ?? null)) {
+            return;
+        }
+
+        foreach ($node['children'] as $child) {
+            if (\is_array($child)) {
+                $this->collectBuilderContent($child, $parts, $depth + 1);
+            }
+        }
+    }
+
+    /**
+     * Email-ready intro: builder comments removed; when nothing visible remains,
+     * the plain description in a paragraph.
+     */
+    private function getEmailIntro(object $article): string
+    {
+        $html = $this->stripBuilderComments((string) ($article->introtext ?? ''));
+
+        // Images and other media count as content: an intro that is only a picture is kept.
+        if (trim(strip_tags($html, '<img><picture><video><iframe><table>')) !== '') {
+            return $html;
+        }
+
+        $plain = $this->getPlainIntro($article);
+
+        return $plain === '' ? '' : '<p>' . htmlspecialchars($plain, ENT_QUOTES, 'UTF-8') . '</p>';
     }
 
     private function sendTelegram(object $article, string $url, string $image): void
@@ -129,8 +273,9 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
             return;
         }
 
-        $text = '<strong>' . htmlspecialchars($article->title, ENT_NOQUOTES, 'UTF-8') . "</strong>\n"
-            . htmlspecialchars($this->getPlainIntro($article), ENT_NOQUOTES, 'UTF-8');
+        $intro = $this->getPlainIntro($article);
+        $text  = '<strong>' . htmlspecialchars($article->title, ENT_NOQUOTES, 'UTF-8') . '</strong>'
+            . ($intro === '' ? '' : "\n" . htmlspecialchars($intro, ENT_NOQUOTES, 'UTF-8'));
 
         $keyboard = [
             'inline_keyboard' => [[
@@ -168,8 +313,9 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
             return;
         }
 
-        $text = '#### [' . $article->title . '](' . $url . ")\n"
-            . $this->getPlainIntro($article) . "\n"
+        $intro = $this->getPlainIntro($article);
+        $text  = '#### [' . $article->title . '](' . $url . ")\n"
+            . ($intro === '' ? '' : $intro . "\n")
             . '[' . Text::_('PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_DETAILS') . '](' . $url . ')';
 
         $payload = ['text' => $text];
@@ -226,7 +372,7 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
 
         $body = '<h2>' . $title . '</h2>'
             . $cover
-            . $article->introtext
+            . $this->getEmailIntro($article)
             . "<div><a href='" . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . "' target='_blank' style='font-size: 16px;'>"
             . Text::_('PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_READ_MORE') . '</a></div>'
             . $footer;
