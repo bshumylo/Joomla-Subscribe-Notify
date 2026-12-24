@@ -14,8 +14,9 @@ for ext in mod_newsletter_subscription plg_content_new_article_notifications; do
 done
 
 cp pkg_subscription_and_notifications.xml pkg_script.php LICENSE dist/
+cp -r language dist/language
 VERSION=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pkg_subscription_and_notifications.xml | head -1)
-(cd dist && zip -qr "pkg_subscription_and_notifications-${VERSION}.zip" pkg_subscription_and_notifications.xml pkg_script.php LICENSE packages)
+(cd dist && zip -qr "pkg_subscription_and_notifications-${VERSION}.zip" pkg_subscription_and_notifications.xml pkg_script.php LICENSE packages language)
 
 # Guard: all three manifests must carry the same version.
 for m in packages/*/[a-z]*.xml; do

@@ -3,6 +3,15 @@
     <changelog>
         <element>pkg_subscription_and_notifications</element>
         <type>package</type>
+        <version>2.1.2</version>
+        <change>
+            <item>Every setting of the plugin and the module now has a short hint (shown with the "Toggle Inline Help" button): what to enter, where to get it and the default.</item>
+            <item>Complete English and Ukrainian texts: the package name and description and the field hints are translatable, and the extension names are consistent.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>pkg_subscription_and_notifications</element>
+        <type>package</type>
         <version>2.1.1</version>
         <change>
             <item>The extension description shown in the administrator is now a single short sentence instead of a long text with keywords and implementation details.</item>
