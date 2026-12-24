@@ -7,7 +7,7 @@
     <creationDate>2026-12-18</creationDate>
     <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo</copyright>
     <license>GNU General Public License version 3 or later; see LICENSE</license>
-    <version>2.1.0</version>
+    <version>2.1.1</version>
     <description>PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_XML_DESCRIPTION</description>
     <namespace path="src">Zdebska\Plugin\Content\NewArticleNotifications</namespace>
     <files>

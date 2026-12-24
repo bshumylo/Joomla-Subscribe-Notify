@@ -3,6 +3,14 @@
     <changelog>
         <element>pkg_subscription_and_notifications</element>
         <type>package</type>
+        <version>2.1.1</version>
+        <change>
+            <item>The extension description shown in the administrator is now a single short sentence instead of a long text with keywords and implementation details.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>pkg_subscription_and_notifications</element>
+        <type>package</type>
         <version>2.1.0</version>
         <fix>
             <item>The subscription pop-up never opened and a bare checkbox was visible: the stylesheet targeted #toggle while the module renders a per-instance id (toggle-&lt;module id&gt;). The rules now target the module's own checkbox, so the form opens again and several module instances can share a page.</item>
