@@ -3,6 +3,25 @@
     <changelog>
         <element>pkg_subscription_and_notifications</element>
         <type>package</type>
+        <version>2.3.0</version>
+        <addition>
+            <item>Subscriptions are confirmed by email (double opt-in, module setting "Confirm subscription by email", on by default). The form gives the same answer for known and unknown addresses.</item>
+            <item>Every email has a personal unsubscribe link (and List-Unsubscribe headers with SMTP or Sendmail). Unsubscribing through the form sends a link instead of removing the address at once.</item>
+            <item>New setting "Form placement": a pop-up (default) or a form right in the page.</item>
+            <item>Invisible spam-bot protection (hidden field and time check), better keyboard, phone and screen reader use, a plain-text part in the welcome email.</item>
+            <item>The privacy policy page can be chosen as an article, a menu item or a URL.</item>
+        </addition>
+        <change>
+            <item>Compact form: the result is shown inside the pop-up without reloading the page, the layout and all texts are shorter, English and Ukrainian.</item>
+            <item>New-article emails are sent one by one to confirmed subscribers; the setting "Maximum number of BCC recipients" is removed.</item>
+        </change>
+        <note>
+            <item>Existing subscribers stay subscribed (the update adds the columns confirmed, token and requested_at). With the confirmation switched on, new subscribers receive a confirmation email, so check that your site sends mail.</item>
+        </note>
+    </changelog>
+    <changelog>
+        <element>pkg_subscription_and_notifications</element>
+        <type>package</type>
         <version>2.2.0</version>
         <addition>
             <item>The email form has a required consent checkbox for personal data processing, with an editable consent text and a link to the privacy policy. The server refuses a subscription without consent and stores the time of consent (new consent_at column; existing subscribers keep working).</item>

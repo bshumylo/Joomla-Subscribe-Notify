@@ -69,29 +69,42 @@ return new class () implements InstallerScriptInterface {
 
         $db = Factory::getContainer()->get(DatabaseInterface::class);
 
-        $this->ensureConsentColumn($db);
+        $this->ensureColumns($db);
         $this->migrateLegacyFile($db);
 
         return true;
     }
 
     /**
-     * Reinstalling over a table kept from 2.1.x skips the 2.2.0 update SQL, so
-     * make sure the consent_at column exists.
+     * Reinstalling over a table kept from an older version skips the update SQL,
+     * so make sure the columns added in 2.2.0 and 2.3.0 exist.
      */
-    private function ensureConsentColumn(DatabaseInterface $db): void
+    private function ensureColumns(DatabaseInterface $db): void
     {
         try {
             $columns = $db->getTableColumns('#__newsletter_subscribers');
 
-            if ($columns && !isset($columns['consent_at'])) {
-                $table = $db->quoteName('#__newsletter_subscribers');
-                $col   = $db->quoteName('consent_at');
-                $type  = $db->getServerType() === 'postgresql' ? 'timestamp without time zone' : 'datetime';
-                $db->setQuery("ALTER TABLE $table ADD COLUMN $col $type NULL DEFAULT NULL")->execute();
+            if (!$columns) {
+                return;
+            }
+
+            $pg    = $db->getServerType() === 'postgresql';
+            $table = $db->quoteName('#__newsletter_subscribers');
+            $time  = $pg ? 'timestamp without time zone' : 'datetime';
+            $wanted = [
+                'consent_at'   => "$time NULL DEFAULT NULL",
+                'confirmed'    => ($pg ? 'smallint' : 'tinyint unsigned') . ' NOT NULL DEFAULT 1',
+                'token'        => 'varchar(64) NULL DEFAULT NULL',
+                'requested_at' => "$time NULL DEFAULT NULL",
+            ];
+
+            foreach ($wanted as $name => $definition) {
+                if (!isset($columns[$name])) {
+                    $db->setQuery("ALTER TABLE $table ADD COLUMN " . $db->quoteName($name) . " $definition")->execute();
+                }
             }
         } catch (\Throwable $e) {
-            Log::add('mod_newsletter_subscription: cannot add consent_at: ' . $e->getMessage(), Log::ERROR, 'mod_newsletter_subscription');
+            Log::add('mod_newsletter_subscription: cannot add columns: ' . $e->getMessage(), Log::ERROR, 'mod_newsletter_subscription');
         }
     }
 
