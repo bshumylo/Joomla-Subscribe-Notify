@@ -72,7 +72,8 @@
                     <option value="menu_item">MOD_NEWSLETTER_SUBSCRIPTION_PRIVACY_TYPE_MENU_ITEM</option>
                     <option value="url">MOD_NEWSLETTER_SUBSCRIPTION_PRIVACY_TYPE_URL</option>
                 </field>
-                <field name="privacy_article" type="modal_article"
+                <field addfieldprefix="Joomla\Component\Content\Administrator\Field"
+                       name="privacy_article" type="modal_article"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_ARTICLE_LABEL"
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_ARTICLE_DESC"
                        select="true" new="true" edit="true" clear="true" filter="integer"

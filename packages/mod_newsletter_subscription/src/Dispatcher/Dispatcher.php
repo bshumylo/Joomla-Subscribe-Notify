@@ -107,8 +107,15 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
             }
         }
 
-        // getItem() only returns published items the visitor may see.
-        if (!$app->getMenu()->getItem($id)) {
+        // Only a page the visitor may open: published (getItem() knows only
+        // published items), allowed access level, and a real page type.
+        $item = $app->getMenu()->getItem($id);
+
+        if (
+            !$item
+            || \in_array($item->type, ['url', 'alias', 'separator', 'heading'], true)
+            || !\in_array((int) $item->access, $app->getIdentity()->getAuthorisedViewLevels(), true)
+        ) {
             return '';
         }
 
