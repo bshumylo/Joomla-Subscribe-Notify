@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The result of subscribing is shown inside the pop-up.** Subscribed, already subscribed, unsubscribed and every error (invalid email, missing consent, failure) now appear as a compact message in the module's own pop-up, in the site's style (UIkit alert on YOOtheme, Bootstrap alert elsewhere), instead of a full-width Joomla system message over the header. With JavaScript the form is sent in the background (no page reload) and screen readers announce the message (live region). Without JavaScript the page reloads and the pop-up opens with the same message. With several modules on one page only the one that was used reacts.
+
 - **Privacy policy link is chosen the Joomla way.** In the module settings you pick the type (article, menu item or URL) and then use Joomla's own picker. On multilingual sites the associated article or menu item of the visitor's language is used. Links saved before keep working as URL.
 
 ## [2.2.0] - 2026-12-24

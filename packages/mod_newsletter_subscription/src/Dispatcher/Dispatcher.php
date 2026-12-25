@@ -22,6 +22,11 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
 {
     use HelperFactoryAwareTrait;
 
+    /**
+     * A posted form is processed once per request, even if several modules are on the page.
+     */
+    private static bool $submissionHandled = false;
+
     protected function getLayoutData(): array
     {
         $data = parent::getLayoutData();
@@ -30,7 +35,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $data['framework']  = $this->detectFramework($data['params']);
         $data['privacyUrl'] = $this->getPrivacyUrl($data['params']);
 
-        $this->handleSubmission($data['params']);
+        $data['result']     = $this->handleSubmission($data['params'], (int) $data['module']->id);
 
         return $data;
     }
@@ -144,41 +149,97 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         return \in_array('yootheme', $names, true) ? 'uikit' : 'default';
     }
 
-    private function handleSubmission($params): void
+    /**
+     * Handles a posted form of this module instance and returns the outcome to
+     * show, or null when there is nothing to show.
+     *
+     * The outcome is never shown as a Joomla system message (a full-width bar
+     * above the page): the module shows it inside its own pop-up. With
+     * JavaScript the form is sent in the background and the answer is returned
+     * as JSON. Without it the page is reloaded (post/redirect/get) and the
+     * outcome is handed over through the session, once.
+     *
+     * @return array{type: string, text: string}|null
+     */
+    private function handleSubmission($params, int $moduleId): ?array
     {
         /** @var \Joomla\CMS\Application\SiteApplication $app */
-        $app   = $this->getApplication();
-        $input = $app->getInput();
+        $app     = $this->getApplication();
+        $input   = $app->getInput();
+        $session = $app->getSession();
+        $key     = 'mod_newsletter_subscription.result.' . $moduleId;
+
+        // Outcome of the previous request, shown once. The page is personal now, so keep it out of the page cache.
+        $stored = $session->get($key);
+
+        if (\is_array($stored)) {
+            $session->clear($key);
+            $app->allowCache(false);
+
+            return $stored;
+        }
 
         if (strtoupper($input->getMethod()) !== 'POST') {
-            return;
+            return null;
         }
 
         $subscribe   = $input->post->get('subscribe', null, 'cmd') !== null;
         $unsubscribe = $input->post->get('unsubscribe', null, 'cmd') !== null;
 
         if (!$subscribe && !$unsubscribe) {
-            return;
+            return null;
         }
+
+        // Several modules can be on one page: only the one whose form was sent reacts.
+        // Forms of older versions have no module number; the first instance takes them.
+        $target = $input->post->getInt('nl_module', 0);
+
+        if (($target !== 0 && $target !== $moduleId) || self::$submissionHandled) {
+            return null;
+        }
+
+        self::$submissionHandled = true;
 
         if (!Session::checkToken('post')) {
-            $app->enqueueMessage(Text::_('JINVALID_TOKEN_NOTICE'), 'warning');
-
-            return;
-        }
-
-        $email  = $input->post->get('email', '', 'string');
-
-        /** @var NewsletterSubscriptionHelper $helper */
-        $helper = $this->getHelperFactory()->getHelper('NewsletterSubscriptionHelper');
-
-        if ($subscribe) {
-            $helper->subscribe($email, $params, $app, $input->post->getInt('consent', 0) === 1);
+            $result = ['type' => 'error', 'text' => Text::_('JINVALID_TOKEN_NOTICE')];
         } else {
-            $helper->unsubscribe($email, $app);
+            /** @var NewsletterSubscriptionHelper $helper */
+            $helper = $this->getHelperFactory()->getHelper('NewsletterSubscriptionHelper');
+            $email  = $input->post->get('email', '', 'string');
+
+            $result = $subscribe
+                ? $helper->subscribe($email, $params, $input->post->getInt('consent', 0) === 1)
+                : $helper->unsubscribe($email);
         }
 
-        // Redirect (PRG) so a refresh does not resubmit the form.
+        if (strtolower((string) $input->server->getString('HTTP_X_REQUESTED_WITH', '')) === 'xmlhttprequest') {
+            $this->respondJson($result);
+        }
+
+        // No JavaScript: redirect (PRG) so a refresh does not resubmit the form.
+        $session->set($key, $result);
         $app->redirect(Uri::getInstance()->toString(['path', 'query']));
+
+        return null;
+    }
+
+    /**
+     * Sends the outcome of a background request and ends the request.
+     */
+    private function respondJson(array $result): void
+    {
+        $app = $this->getApplication();
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        $app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
+        $app->setHeader('Cache-Control', 'no-store', true);
+        $app->sendHeaders();
+
+        echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $app->close();
     }
 }

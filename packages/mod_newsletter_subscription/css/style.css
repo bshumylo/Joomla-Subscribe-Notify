@@ -162,3 +162,30 @@
 .newsletter_subscription form .field.consent a {
   color: var(--nl-accent);
 }
+/* Outcome of a subscription, shown inside the pop-up. Bootstrap's .alert wins where it exists. */
+.newsletter_subscription .nl-status {
+  width: 98%;
+  text-align: left;
+}
+:where(.newsletter_subscription .nl-alert) {
+  padding: 0.6em 0.9em;
+  margin-bottom: 12px;
+  border: 1px solid var(--nl-border);
+  border-radius: var(--nl-radius);
+  font-size: 0.9rem;
+}
+:where(.newsletter_subscription .nl-alert.alert-success) {
+  border-color: #198754;
+  color: #0f5132;
+  background: #d1e7dd;
+}
+:where(.newsletter_subscription .nl-alert.alert-danger) {
+  border-color: #dc3545;
+  color: #842029;
+  background: #f8d7da;
+}
+:where(.newsletter_subscription .nl-alert.alert-info) {
+  border-color: #0dcaf0;
+  color: #055160;
+  background: #cff4fc;
+}
