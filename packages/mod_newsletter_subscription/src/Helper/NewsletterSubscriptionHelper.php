@@ -74,8 +74,15 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             } else {
                 $token = $this->ensureToken($row);
 
-                // A confirmed address is left alone; an unconfirmed one gets the link again, but not more often than every 5 minutes.
-                if ((int) $row->confirmed === 1 || !$this->canMail($row)) {
+                // Without double opt-in a waiting address is simply subscribed now.
+                if (!$optIn && (int) $row->confirmed !== 1) {
+                    $this->setConfirmed((int) $row->id, $now);
+                    $row->confirmed = 1;
+                    $row->requested_at = null;
+                }
+
+                // A confirmed address is left alone (no welcome email again); an unconfirmed one gets the link again, but not more often than every 5 minutes.
+                if (($optIn && (int) $row->confirmed === 1) || !$this->canMail($row)) {
                     return $this->checkEmailResult($optIn);
                 }
 
@@ -88,12 +95,19 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
         }
 
         if ($optIn) {
-            $this->sendMail(
+            $sent = $this->sendMail(
                 $email,
                 Text::_('MOD_NEWSLETTER_SUBSCRIPTION_CONFIRM_SUBJECT'),
                 Text::sprintf('MOD_NEWSLETTER_SUBSCRIPTION_CONFIRM_BODY', $this->esc($this->siteName()), $this->esc($this->actionUrl('confirm', $token))),
                 null
             );
+
+            // The subscription depends on this email: if it could not be sent, say so and allow an immediate retry.
+            if (!$sent) {
+                $this->clearRequested($email);
+
+                return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_ERROR')];
+            }
         } else {
             $this->sendGreeting($email, $token, $params);
         }
@@ -121,12 +135,16 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             if ($row && $this->canMail($row)) {
                 $token = $this->ensureToken($row);
                 $this->touch((int) $row->id);
-                $this->sendMail(
+
+                // The answer stays neutral even if sending fails (an error would reveal that the address exists); the failure is logged.
+                if (!$this->sendMail(
                     $email,
                     Text::_('MOD_NEWSLETTER_SUBSCRIPTION_UNSUB_SUBJECT'),
                     Text::sprintf('MOD_NEWSLETTER_SUBSCRIPTION_UNSUB_BODY', $this->esc($this->siteName()), $this->esc($this->actionUrl('unsubscribe', $token))),
                     null
-                );
+                )) {
+                    $this->clearRequested($email);
+                }
             }
         } catch (\RuntimeException $e) {
             $this->log($e->getMessage(), Log::ERROR);
@@ -149,18 +167,20 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             return $this->page(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_PAGE_INVALID'), '');
         }
 
-        if ((int) $row->confirmed !== 1) {
-            $db    = $this->getDatabase();
-            $id    = (int) $row->id;
-            $query = $db->getQuery(true)
-                ->update($db->quoteName('#__newsletter_subscribers'))
-                ->set($db->quoteName('confirmed') . ' = 1')
-                ->where($db->quoteName('id') . ' = :id')
-                ->bind(':id', $id, ParameterType::INTEGER);
-            $db->setQuery($query)->execute();
-
-            $this->sendGreeting($row->email, (string) $row->token, $this->moduleParams());
+        if ((int) $row->confirmed === 1) {
+            return $this->page(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_PAGE_CONFIRMED'), '');
         }
+
+        // A plain visit only shows a button: mail scanners open links, and they must not confirm for the owner of the address.
+        if (strtoupper(Factory::getApplication()->getInput()->getMethod()) !== 'POST') {
+            $form = '<form method="post" action="' . $this->esc($this->actionUrl('confirm', (string) $row->token)) . '">'
+                . '<button type="submit">' . Text::_('MOD_NEWSLETTER_SUBSCRIPTION_PAGE_CONFIRM_BUTTON') . '</button></form>';
+
+            return $this->page(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_PAGE_CONFIRM_TITLE'), $form);
+        }
+
+        $this->setConfirmed((int) $row->id, null);
+        $this->sendGreeting($row->email, (string) $row->token, $this->moduleParams());
 
         return $this->page(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_PAGE_CONFIRMED'), '');
     }
@@ -326,6 +346,37 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
         return empty($row->requested_at) || strtotime((string) $row->requested_at . ' UTC') < time() - 300;
     }
 
+    private function setConfirmed(int $id, ?string $consentAt): void
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->update($db->quoteName('#__newsletter_subscribers'))
+            ->set($db->quoteName('confirmed') . ' = 1')
+            ->where($db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        if ($consentAt !== null) {
+            $query->set($db->quoteName('consent_at') . ' = :consent')->bind(':consent', $consentAt);
+        }
+
+        $db->setQuery($query)->execute();
+    }
+
+    private function clearRequested(string $email): void
+    {
+        try {
+            $db    = $this->getDatabase();
+            $query = $db->getQuery(true)
+                ->update($db->quoteName('#__newsletter_subscribers'))
+                ->set($db->quoteName('requested_at') . ' = NULL')
+                ->where($db->quoteName('email') . ' = :email')
+                ->bind(':email', $email);
+            $db->setQuery($query)->execute();
+        } catch (\RuntimeException $e) {
+            $this->log($e->getMessage(), Log::WARNING);
+        }
+    }
+
     private function touch(int $id): void
     {
         $now   = Factory::getDate()->toSql();
@@ -359,7 +410,7 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
      * Sends one email. With a token it gets the unsubscribe link in the text and
      * the List-Unsubscribe headers that mail programs show as an "Unsubscribe" button.
      */
-    private function sendMail(string $email, string $subject, string $body, ?string $token): void
+    private function sendMail(string $email, string $subject, string $body, ?string $token): bool
     {
         try {
             $mailer = Factory::getContainer()->get(MailerFactoryInterface::class)->createMailer();
@@ -371,16 +422,29 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
                 $url   = $this->actionUrl('unsubscribe', $token);
                 $body .= '<p style="font-size:12px;color:#666"><a href="' . $this->esc($url) . '">'
                     . Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_UNSUBSCRIBE') . '</a></p>';
-                $mailer->addCustomHeader('List-Unsubscribe: <' . $url . '>');
-                $mailer->addCustomHeader('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
+
+                // With PHP mail() PHPMailer would encode a long header value and break it; there the link in the text still works.
+                if ($mailer->Mailer !== 'mail') {
+                    $mailer->addCustomHeader('List-Unsubscribe: <' . $url . '>');
+                    $mailer->addCustomHeader('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
+                }
             }
 
             $mailer->setBody($body);
             // Plain-text version for mail programs that do not show HTML (also lowers spam scores).
             $mailer->AltBody = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>|</?(?:p|div|br|li|h[1-6])\b[^>]*>#is', ' ', $body)), ENT_QUOTES, 'UTF-8')));
-            $mailer->Send();
+
+            if ($mailer->Send() !== true) {
+                $this->log('Email to a subscriber was not sent', Log::WARNING);
+
+                return false;
+            }
+
+            return true;
         } catch (\Throwable $e) {
             $this->log($e->getMessage(), Log::WARNING);
+
+            return false;
         }
     }
 

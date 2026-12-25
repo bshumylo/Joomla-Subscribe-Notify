@@ -96,6 +96,12 @@
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_DESC"
                        hint="https://example.com/privacy-policy"
                        showon="privacy_type:url"/>
+                <field name="display" type="list" default="modal" validate="options"
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_DISPLAY_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_DISPLAY_DESC">
+                    <option value="modal">MOD_NEWSLETTER_SUBSCRIPTION_DISPLAY_MODAL</option>
+                    <option value="inline">MOD_NEWSLETTER_SUBSCRIPTION_DISPLAY_INLINE</option>
+                </field>
                 <field name="framework" type="list" default="auto"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_FRAMEWORK_LABEL"
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_FRAMEWORK_DESC">
