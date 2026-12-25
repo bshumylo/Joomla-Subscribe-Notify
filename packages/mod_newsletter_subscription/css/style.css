@@ -238,6 +238,9 @@
   .newsletter_subscription form .nl-row {
     flex-direction: column;
   }
+  .newsletter_subscription form .nl-row .nl-input {
+    flex: 0 0 auto;
+  }
 }
 .newsletter_subscription .wrapper {
   max-width: min(460px, 94vw);
@@ -254,6 +257,9 @@
 }
 .newsletter_subscription form .field:last-of-type {
   margin-bottom: 0;
+}
+.newsletter_subscription form .nl-unsub {
+  text-align: center;
 }
 .newsletter_subscription .link {
   float: none;
@@ -274,4 +280,12 @@
 }
 .newsletter_subscription.nl-inline .wrapper .content {
   margin-top: 0;
+}
+
+/* In a narrow place (sidebar) the field and button stack. */
+.newsletter_subscription.nl-inline form .nl-row {
+  flex-direction: column;
+}
+.newsletter_subscription.nl-inline form .nl-row .nl-input {
+  flex: 0 0 auto;
 }
