@@ -74,11 +74,11 @@ if ($uikit) : ?>
                 <?php echo $statusHtml; ?>
                 <form action="<?php echo $action; ?>" method="post"<?php echo $formAttrs; ?>>
                     <div class="uk-grid-small" uk-grid>
-                        <div class="uk-width-expand@s">
+                        <div class="<?php echo $inline ? 'uk-width-1-1' : 'uk-width-expand@s'; ?>">
                             <input type="email" class="uk-input email" name="email" id="<?php echo $emailId; ?>" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="190"
                                    aria-label="<?php echo $emailLabel; ?>" placeholder="<?php echo $placeholder; ?>" required>
                         </div>
-                        <div class="uk-width-auto@s">
+                        <div class="<?php echo $inline ? 'uk-width-1-1' : 'uk-width-auto@s'; ?>">
                             <button type="submit" name="subscribe" value="1" class="uk-button uk-button-primary uk-width-1-1">
                                 <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_SUBSCRIBE'); ?>
                             </button>
@@ -88,7 +88,7 @@ if ($uikit) : ?>
                         <label for="<?php echo $consentId; ?>"><input type="checkbox" class="uk-checkbox" name="consent" value="1" id="<?php echo $consentId; ?>" required>
                             <?php echo $consentText . $privacyHtml; ?></label>
                     </div>
-                    <div class="uk-text-small">
+                    <div class="uk-text-small uk-text-center">
                         <button type="submit" name="unsubscribe" value="1" class="uk-button uk-button-text uk-button-small" formnovalidate>
                             <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_UNSUBSCRIBE'); ?>
                         </button>
@@ -118,7 +118,7 @@ if ($uikit) : ?>
                     <label for="<?php echo $consentId; ?>"><input type="checkbox" class="form-check-input" name="consent" value="1" id="<?php echo $consentId; ?>" required>
                         <?php echo $consentText . $privacyHtml; ?></label>
                 </div>
-                <div class="field">
+                <div class="field nl-unsub">
                     <button type="submit" name="unsubscribe" value="1" class="link" formnovalidate>
                         <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_UNSUBSCRIBE'); ?>
                     </button>
