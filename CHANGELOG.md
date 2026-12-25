@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-25
+
 ### Added
 
 - **Subscription is confirmed by email (double opt-in).** A new address receives a mail with a confirmation link (the page opens with one button) and gets news only after confirming, so nobody can subscribe someone else's address; the welcome email is sent after confirmation. New module setting "Confirm subscription by email" (on by default; switch it off to subscribe at once as before). The form gives the same answer whether or not an address is already known, so it cannot be used to find out who is subscribed.

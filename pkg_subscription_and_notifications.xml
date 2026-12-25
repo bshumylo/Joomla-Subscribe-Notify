@@ -2,8 +2,8 @@
 <extension type="package" method="upgrade">
     <name>PKG_SUBSCRIPTION_AND_NOTIFICATIONS</name>
     <packagename>subscription_and_notifications</packagename>
-    <version>2.2.0</version>
-    <creationDate>2026-12-24</creationDate>
+    <version>2.3.0</version>
+    <creationDate>2026-12-25</creationDate>
     <author>Bohdan Shumylo</author>
     <authorEmail>bshumylo@duck.com</authorEmail>
     <authorUrl>https://github.com/bshumylo</authorUrl>
