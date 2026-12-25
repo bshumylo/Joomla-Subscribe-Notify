@@ -110,7 +110,9 @@
         show(form, result);
 
         if (result.type === 'success' && button && button.name === 'subscribe') {
+          // Done: show only the message, so the form cannot be sent twice.
           form.reset();
+          form.hidden = true;
         }
       })
       .catch(function () {

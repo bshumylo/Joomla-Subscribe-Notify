@@ -18,7 +18,7 @@ A package of two Joomla! extensions — a **newsletter subscription module** and
   * CSRF-protected form, POST/redirect/GET flow, accessible email field, translated UI (en-GB, uk-UA).
 * **New Article Notifications plugin** (`plg_content_new_article_notifications`)
   * Announces new **published** articles from selected categories via:
-    * **Email** — BCC batches to all subscribers (configurable batch size);
+    * **Email** — one personal email per confirmed subscriber, with an unsubscribe link;
     * **Telegram** — bot API, with cover image and an inline "Details" button;
     * **Mattermost** — incoming webhook, Markdown message with title link, intro text and cover image attachment.
   * Send failures never break article saving and are written to `administrator/logs/plg_content_new_article_notifications.php` (module errors go to `administrator/logs/mod_newsletter_subscription.php`).
@@ -45,7 +45,7 @@ Updating keeps the subscribers table and its data.
 
 * **Module:** enable email and/or Telegram subscription, welcome email subject and message, Telegram channel link.
 * **Plugin:**
-  * Email: newsletter name, maximum BCC recipients per email.
+  * Email: newsletter name.
   * Telegram: bot token, channel (`@channel`). The bot must be an administrator of the channel.
   * Mattermost: incoming webhook URL (Mattermost → Integrations → Incoming Webhooks → Add Incoming Webhook).
   * Categories whose new articles trigger notifications.

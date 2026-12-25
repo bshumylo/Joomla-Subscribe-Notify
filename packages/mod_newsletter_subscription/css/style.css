@@ -71,8 +71,8 @@
   opacity: 0.7;
 }
 .newsletter_subscription .wrapper .icon {
-  height: 110px;
-  width: 110px;
+  height: 64px;
+  width: 64px;
   position: relative;
   background: var(--nl-accent);
   border-radius: 50%;
@@ -218,4 +218,60 @@
   .newsletter_subscription .wrapper {
     transition: none;
   }
+}
+
+/* Layout: email field and button side by side, stacked on narrow screens. */
+.newsletter_subscription form .nl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.newsletter_subscription form .nl-row .nl-input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.newsletter_subscription form .nl-row .nl-button {
+  flex: 0 0 auto;
+}
+@media (max-width: 480px) {
+  .newsletter_subscription form .nl-row {
+    flex-direction: column;
+  }
+}
+.newsletter_subscription .wrapper {
+  max-width: min(460px, 94vw);
+  padding: 24px;
+}
+.newsletter_subscription .wrapper .content {
+  margin: 14px 0 12px;
+}
+.newsletter_subscription .wrapper .content header {
+  font-size: 1.4rem;
+}
+.newsletter_subscription form .field.consent {
+  opacity: 0.85;
+}
+.newsletter_subscription form .field:last-of-type {
+  margin-bottom: 0;
+}
+.newsletter_subscription .link {
+  float: none;
+  font-size: 0.85rem;
+}
+/* Placement "in the page": no pop-up, the box sits where the module is. */
+.newsletter_subscription.nl-inline .wrapper {
+  position: static;
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  max-width: none;
+  max-height: none;
+  box-shadow: none;
+  border: 1px solid var(--nl-border);
+  z-index: auto;
+}
+.newsletter_subscription.nl-inline .wrapper .content {
+  margin-top: 0;
 }

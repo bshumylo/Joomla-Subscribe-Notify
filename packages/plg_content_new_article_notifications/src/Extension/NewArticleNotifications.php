@@ -337,9 +337,10 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
         try {
             $db    = $this->getDatabase();
             $query = $db->getQuery(true)
-                ->select($db->quoteName('email'))
-                ->from($db->quoteName('#__newsletter_subscribers'));
-            $subscribers = $db->setQuery($query)->loadColumn();
+                ->select($db->quoteName(['id', 'email', 'token']))
+                ->from($db->quoteName('#__newsletter_subscribers'))
+                ->where($db->quoteName('confirmed') . ' = 1');
+            $subscribers = $db->setQuery($query)->loadObjectList();
         } catch (\RuntimeException $e) {
             $this->log('Cannot load subscribers: ' . $e->getMessage(), Log::ERROR);
 
@@ -351,7 +352,6 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
         }
 
         $newsletter = $this->params->get('newsletter') ?: Text::_('PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_NEWSLETTER_DEFAULT');
-        $bccMax     = max(1, (int) $this->params->get('bccmax', 50));
 
         $title = htmlspecialchars((string) $article->title, ENT_QUOTES, 'UTF-8');
         $cover = $image === '' ? '' : "<div><img src='" . htmlspecialchars($image, ENT_QUOTES, 'UTF-8') . "' alt=''/></div>";
@@ -377,21 +377,62 @@ final class NewArticleNotifications extends CMSPlugin implements SubscriberInter
             . Text::_('PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_READ_MORE') . '</a></div>'
             . $footer;
 
-        $subject      = $newsletter . ': ' . $article->title;
+        $subject       = $newsletter . ': ' . $article->title;
         $mailerFactory = Factory::getContainer()->get(MailerFactoryInterface::class);
-        $siteMail      = $this->getApplication()->get('mailfrom');
+        $unsubText     = Text::_('PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_UNSUBSCRIBE');
 
-        foreach (array_chunk($subscribers, $bccMax) as $batch) {
+        // A long list must not be cut off by the time limit of the request.
+        ignore_user_abort(true);
+
+        if (\function_exists('set_time_limit')) {
+            @set_time_limit(0);
+        }
+
+        // One email per subscriber, each with a personal unsubscribe link (and the
+        // List-Unsubscribe headers that mail programs show as an "Unsubscribe" button).
+        $mailer = null;
+
+        foreach ($subscribers as $subscriber) {
             try {
-                $mailer = $mailerFactory->createMailer();
-                $mailer->addRecipient($siteMail);
-                $mailer->addBcc($batch);
-                $mailer->setSubject($subject);
-                $mailer->isHtml(true);
-                $mailer->setBody($body);
+                $token = (string) $subscriber->token;
+
+                if ($token === '') {
+                    $token = bin2hex(random_bytes(32));
+                    $id    = (int) $subscriber->id;
+                    $upd   = $db->getQuery(true)
+                        ->update($db->quoteName('#__newsletter_subscribers'))
+                        ->set($db->quoteName('token') . ' = :token')
+                        ->where($db->quoteName('id') . ' = :id')
+                        ->bind(':token', $token)
+                        ->bind(':id', $id, \Joomla\Database\ParameterType::INTEGER);
+                    $db->setQuery($upd)->execute();
+                }
+
+                $unsubUrl = Uri::root() . 'index.php?option=com_ajax&module=newsletter_subscription&method=unsubscribe&format=raw&token=' . $token;
+
+                // One mailer for the whole mailing (one SMTP connection), cleaned between recipients.
+                if ($mailer === null) {
+                    $mailer = $mailerFactory->createMailer();
+                    $mailer->SMTPKeepAlive = true;
+                    $mailer->isHtml(true);
+                    $mailer->setSubject($subject);
+                }
+
+                $mailer->clearAllRecipients();
+                $mailer->clearCustomHeaders();
+                $mailer->addRecipient((string) $subscriber->email);
+
+                // With PHP mail() PHPMailer would encode a long header value and break it; there the link in the text still works.
+                if ($mailer->Mailer !== 'mail') {
+                    $mailer->addCustomHeader('List-Unsubscribe: <' . $unsubUrl . '>');
+                    $mailer->addCustomHeader('List-Unsubscribe-Post: List-Unsubscribe=One-Click');
+                }
+
+                $mailer->setBody($body . "<p style='font-size: 12px; color: #666;'><a href='" . htmlspecialchars($unsubUrl, ENT_QUOTES, 'UTF-8') . "'>"
+                    . $unsubText . '</a></p>');
                 $mailer->Send();
             } catch (\Throwable $e) {
-                $this->log('Email batch failed: ' . $e->getMessage(), Log::WARNING);
+                $this->log('Email to a subscriber failed: ' . $e->getMessage(), Log::WARNING);
             }
         }
     }

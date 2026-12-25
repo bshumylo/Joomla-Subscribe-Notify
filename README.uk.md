@@ -18,7 +18,7 @@
   * Форма із захистом CSRF, схема POST/redirect/GET, доступне поле email, переклади інтерфейсу (en-GB, uk-UA).
 * **Плагін сповіщень про нові статті** (`plg_content_new_article_notifications`)
   * Анонсує нові **опубліковані** статті з вибраних категорій:
-    * **Email** — пакетами в BCC усім підписникам (розмір пакета налаштовується);
+    * **Email** — окремий лист кожному підтвердженому підписнику, з особистим посиланням відписки;
     * **Telegram** — через Bot API, з обкладинкою та кнопкою «Детальніше»;
     * **Mattermost** — через incoming webhook, Markdown-повідомлення з посиланням у заголовку, вступним текстом і обкладинкою.
   * Збої надсилання ніколи не ламають збереження статті й записуються в `administrator/logs/plg_content_new_article_notifications.php` (помилки модуля — в `administrator/logs/mod_newsletter_subscription.php`).
@@ -45,7 +45,7 @@
 
 * **Модуль:** увімкнення підписки через email та/або Telegram, тема й текст вітального листа, посилання на Telegram-канал.
 * **Плагін:**
-  * Email: назва розсилки, максимальна кількість адрес у BCC одного листа.
+  * Email: назва розсилки.
   * Telegram: токен бота, канал (`@channel`). Бот має бути адміністратором каналу.
   * Mattermost: URL incoming webhook (Mattermost → Integrations → Incoming Webhooks → Add Incoming Webhook).
   * Категорії, нові статті з яких запускають сповіщення.
