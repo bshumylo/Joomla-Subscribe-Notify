@@ -45,7 +45,7 @@ if (!$uikit) {
 $alertClasses = $uikit
     ? ['success' => 'uk-alert uk-alert-success', 'info' => 'uk-alert uk-alert-primary', 'error' => 'uk-alert uk-alert-danger']
     : ['success' => 'alert alert-success nl-alert', 'info' => 'alert alert-info nl-alert', 'error' => 'alert alert-danger nl-alert'];
-$statusHtml = '<div class="nl-status" role="status" aria-live="polite" aria-atomic="true"'
+$statusHtml = '<div class="nl-status" id="nl-status-' . (int) $module->id . '" role="status" aria-live="polite" aria-atomic="true"'
     . ' data-class-success="' . $alertClasses['success'] . '" data-class-info="' . $alertClasses['info'] . '" data-class-error="' . $alertClasses['error'] . '">';
 
 if (!empty($result['text'])) {
@@ -55,7 +55,12 @@ if (!empty($result['text'])) {
 
 $statusHtml .= '</div>';
 $formAttrs   = ' class="nl-form" data-nl-ajax';
-$formHidden  = '<input type="hidden" name="nl_module" value="' . (int) $module->id . '">' . HTMLHelper::_('form.token');
+// nl_hp is a trap for spam bots (hidden from people and assistive technology), nl_ts the signed time the form was made.
+$formHidden  = '<input type="hidden" name="nl_module" value="' . (int) $module->id . '">'
+    . '<input type="hidden" name="nl_ts" value="' . htmlspecialchars((string) ($formTime ?? ''), ENT_QUOTES, 'UTF-8') . '">'
+    . '<div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">'
+    . '<input type="text" name="nl_hp" value="" tabindex="-1" autocomplete="off"></div>'
+    . HTMLHelper::_('form.token');
 $hasResult   = !empty($result['text']);
 ?>
 <?php if ($uikit) : ?>
@@ -72,7 +77,7 @@ $hasResult   = !empty($result['text']);
                 <?php echo $statusHtml; ?>
                 <form action="<?php echo $action; ?>" method="post"<?php echo $formAttrs; ?>>
                     <div class="uk-margin-small">
-                        <input type="email" class="uk-input email" name="email" id="<?php echo $emailId; ?>" autocomplete="email"
+                        <input type="email" class="uk-input email" name="email" id="<?php echo $emailId; ?>" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="190"
                                aria-label="<?php echo $emailLabel; ?>" placeholder="<?php echo $placeholder; ?>" required>
                     </div>
                     <div class="uk-margin-small uk-text-left uk-text-small">
@@ -120,7 +125,7 @@ $hasResult   = !empty($result['text']);
             <?php echo $statusHtml; ?>
             <form action="<?php echo $action; ?>" method="post"<?php echo $formAttrs; ?>>
                 <div class="field">
-                    <input type="email" class="email form-control nl-input" name="email" id="<?php echo $emailId; ?>" autocomplete="email"
+                    <input type="email" class="email form-control nl-input" name="email" id="<?php echo $emailId; ?>" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="190"
                            aria-label="<?php echo $emailLabel; ?>" placeholder="<?php echo $placeholder; ?>" required>
                 </div>
                 <div class="field consent">

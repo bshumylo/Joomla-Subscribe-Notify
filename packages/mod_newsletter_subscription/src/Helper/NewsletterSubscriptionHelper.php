@@ -38,7 +38,7 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_CONSENT_REQUIRED')];
         }
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (!$this->isValidEmail($email)) {
             return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_INVALID_EMAIL')];
         }
 
@@ -75,7 +75,7 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
     {
         $email = trim($email);
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (!$this->isValidEmail($email)) {
             return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_INVALID_EMAIL')];
         }
 
@@ -91,6 +91,14 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
         $db->setQuery($query)->execute();
 
         return ['type' => 'success', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_UNSUBSCRIBED')];
+    }
+
+    /**
+     * A valid address that also fits the database column (190 characters).
+     */
+    private function isValidEmail(string $email): bool
+    {
+        return mb_strlen($email) <= 190 && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
     }
 
     private function isSubscribed(string $email): bool
@@ -116,6 +124,8 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             $mailer->setSubject($subject);
             $mailer->isHtml(true);
             $mailer->setBody($body);
+            // Plain-text version for mail programs that do not show HTML (also lowers spam scores).
+            $mailer->AltBody = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) preg_replace('#<(script|style)\b[^>]*>.*?</\1>|</?(?:p|div|br|li|h[1-6])\b[^>]*>#is', ' ', $body)), ENT_QUOTES, 'UTF-8')));
             $mailer->Send();
         } catch (\Throwable $e) {
             $this->log($e->getMessage(), Log::WARNING);
