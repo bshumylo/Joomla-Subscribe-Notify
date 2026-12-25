@@ -54,6 +54,12 @@
                     <option value="0">JNO</option>
                     <option value="1">JYES</option>
                 </field>
+                <field name="double_optin" type="radio" default="1" layout="joomla.form.field.radio.switcher"
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_OPTIN_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_OPTIN_DESC">
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
                 <field name="subject" type="text"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_SUBJECT_LABEL"
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_SUBJECT_DESC"

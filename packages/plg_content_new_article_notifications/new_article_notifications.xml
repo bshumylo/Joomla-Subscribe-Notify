@@ -35,9 +35,6 @@
                        label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_NEWSLETTER_LABEL"
                        description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_NEWSLETTER_DESC"
                        hint="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_NEWSLETTER_HINT"/>
-                <field name="bccmax" type="number" default="50" min="1" max="500" step="1"
-                       label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_BCCMAX_LABEL"
-                       description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_BCCMAX_DESC"/>
                 <field name="send_tg" type="radio" default="0" layout="joomla.form.field.radio.switcher"
                        label="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_TG_LABEL"
                        description="PLG_CONTENT_NEW_ARTICLE_NOTIFICATIONS_FIELD_SEND_TG_DESC">
