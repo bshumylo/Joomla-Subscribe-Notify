@@ -240,6 +240,11 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
             return ['type' => 'success', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_SUBSCRIBED')];
         }
 
+        // Forms made before this check existed (cached pages, open tabs) have no stamp: let them through.
+        if ($stamp === '') {
+            return null;
+        }
+
         $parts = explode('.', $stamp, 2);
         $time  = ctype_digit($parts[0]) ? (int) $parts[0] : 0;
 
@@ -249,7 +254,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
             || !hash_equals($this->signTime($time), $stamp)
             || time() - $time < 3
         ) {
-            return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_TOO_FAST')];
+            return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_TOO_FAST'), 'noField' => true];
         }
 
         return null;

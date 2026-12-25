@@ -36,7 +36,7 @@
     var field = form.querySelector('input[type="email"]');
 
     if (field) {
-      if (type === 'error') {
+      if (type === 'error' && !result.noField) {
         field.setAttribute('aria-invalid', 'true');
         field.setAttribute('aria-describedby', region.id);
       } else {
