@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Spam-bot protection that visitors do not notice.** A hidden trap field and a signed form time stamp: bots that fill the hidden field or post the form within 3 seconds are refused (nothing is saved). No captcha, no setup.
+- **Better form usability.** The email field asks phones for the email keyboard and does not auto-capitalise; addresses longer than the database allows get the normal "invalid email" message instead of a failure; the field is marked as invalid for screen readers after an error; in the Bootstrap pop-up the focus moves to the email field on opening, Esc closes it and the focus returns to the button; larger touch targets, 16px field text (no zoom on iPhone) and reduced motion are respected.
+- The welcome email now also has a plain-text version.
+
 ### Changed
 
 - **The result of subscribing is shown inside the pop-up.** Subscribed, already subscribed, unsubscribed and every error (invalid email, missing consent, failure) now appear as a compact message in the module's own pop-up, in the site's style (UIkit alert on YOOtheme, Bootstrap alert elsewhere), instead of a full-width Joomla system message over the header. With JavaScript the form is sent in the background (no page reload) and screen readers announce the message (live region). Without JavaScript the page reloads and the pop-up opens with the same message. With several modules on one page only the one that was used reacts.

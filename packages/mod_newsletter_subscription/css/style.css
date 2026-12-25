@@ -189,3 +189,33 @@
   color: #055160;
   background: #cff4fc;
 }
+
+/* Touch-friendly sizes; 16px text keeps iOS from zooming into the field. */
+:where(.newsletter_subscription .nl-input) {
+  font-size: 16px;
+}
+:where(.newsletter_subscription .nl-button) {
+  min-height: 44px;
+}
+.newsletter_subscription .link {
+  min-height: 44px;
+}
+.newsletter_subscription form .field.consent label {
+  display: block;
+  padding: 4px 0;
+}
+.newsletter_subscription form[aria-busy="true"] {
+  opacity: 0.6;
+}
+.newsletter_subscription .nl-input[aria-invalid="true"] {
+  border-color: #dc3545;
+}
+.newsletter_subscription .wrapper :focus-visible {
+  outline: 2px solid var(--nl-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .newsletter_subscription .wrapper {
+    transition: none;
+  }
+}

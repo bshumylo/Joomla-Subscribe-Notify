@@ -35,6 +35,7 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $data['framework']  = $this->detectFramework($data['params']);
         $data['privacyUrl'] = $this->getPrivacyUrl($data['params']);
 
+        $data['formTime']   = $this->signTime(time());
         $data['result']     = $this->handleSubmission($data['params'], (int) $data['module']->id);
 
         return $data;
@@ -207,9 +208,10 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
             $helper = $this->getHelperFactory()->getHelper('NewsletterSubscriptionHelper');
             $email  = $input->post->get('email', '', 'string');
 
-            $result = $subscribe
-                ? $helper->subscribe($email, $params, $input->post->getInt('consent', 0) === 1)
-                : $helper->unsubscribe($email);
+            $result = $this->checkBot($input->post->get('nl_hp', '', 'string'), $input->post->get('nl_ts', '', 'string'))
+                ?? ($subscribe
+                    ? $helper->subscribe($email, $params, $input->post->getInt('consent', 0) === 1)
+                    : $helper->unsubscribe($email));
         }
 
         if (strtolower((string) $input->server->getString('HTTP_X_REQUESTED_WITH', '')) === 'xmlhttprequest') {
@@ -221,6 +223,41 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
         $app->redirect(Uri::getInstance()->toString(['path', 'query']));
 
         return null;
+    }
+
+    /**
+     * Simple spam-bot checks that cost a real visitor nothing: a hidden field
+     * that people never fill in, and a signed time stamp of when the form was
+     * made, so a form posted within seconds is refused. Returns the outcome to
+     * show when the request looks automatic, or null when it looks human.
+     *
+     * @return array{type: string, text: string}|null
+     */
+    private function checkBot(string $honeypot, string $stamp): ?array
+    {
+        // A bot that fills every field: pretend it worked, store nothing.
+        if ($honeypot !== '') {
+            return ['type' => 'success', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_SUBSCRIBED')];
+        }
+
+        $parts = explode('.', $stamp, 2);
+        $time  = ctype_digit($parts[0]) ? (int) $parts[0] : 0;
+
+        if (
+            $time === 0
+            || !isset($parts[1])
+            || !hash_equals($this->signTime($time), $stamp)
+            || time() - $time < 3
+        ) {
+            return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_TOO_FAST')];
+        }
+
+        return null;
+    }
+
+    private function signTime(int $time): string
+    {
+        return $time . '.' . hash_hmac('sha256', 'nl' . $time, (string) $this->getApplication()->get('secret'));
     }
 
     /**

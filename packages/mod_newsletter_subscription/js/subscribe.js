@@ -31,6 +31,19 @@
     // Replace the content of the live region, so a screen reader announces the new text.
     region.textContent = '';
     region.appendChild(box);
+
+    // Mark the email field as wrong (for screen readers and styling) when the outcome is an error.
+    var field = form.querySelector('input[type="email"]');
+
+    if (field) {
+      if (type === 'error') {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', region.id);
+      } else {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      }
+    }
   }
 
   function plainSubmit(form, button) {
@@ -109,6 +122,36 @@
         form.removeAttribute('aria-busy');
         buttons.forEach(function (b) { b.disabled = false; });
       });
+  });
+
+  // Pop-up of Bootstrap and other templates (a hidden checkbox opens it): move the
+  // focus into it, close it with Esc and give the focus back to the button.
+  function toggleOf(el) {
+    return el && el.closest ? el.closest('.newsletter_subscription') : null;
+  }
+
+  document.addEventListener('change', function (event) {
+    var box = event.target;
+    var wrap = box.matches && box.matches('.newsletter_subscription > input[type="checkbox"]') ? toggleOf(box) : null;
+
+    if (wrap && box.checked) {
+      var field = wrap.querySelector('input[type="email"]');
+
+      if (field) {
+        window.setTimeout(function () { field.focus(); }, 350);
+      }
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') {
+      return;
+    }
+
+    document.querySelectorAll('.newsletter_subscription > input[type="checkbox"]:checked').forEach(function (box) {
+      box.checked = false;
+      box.focus();
+    });
   });
 
   // After a reload without JavaScript the outcome is already in the page: open the UIkit pop-up that holds it.
