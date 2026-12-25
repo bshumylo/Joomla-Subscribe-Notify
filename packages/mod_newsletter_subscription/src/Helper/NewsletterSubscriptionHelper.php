@@ -4,7 +4,6 @@ namespace Zdebska\Module\NewsletterSubscription\Site\Helper;
 
 \defined('_JEXEC') or die;
 
-use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
@@ -25,26 +24,26 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
      */
     private static bool $loggerRegistered = false;
 
-    public function subscribe(string $email, Registry $params, CMSApplicationInterface $app, bool $consent = false): void
+    /**
+     * Both methods return the outcome as ['type' => success|info|error, 'text' => message]
+     * and leave showing it to the caller (the module shows it inside its own pop-up).
+     *
+     * @return array{type: string, text: string}
+     */
+    public function subscribe(string $email, Registry $params, bool $consent = false): array
     {
         $email = trim($email);
 
         if (!$consent) {
-            $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_CONSENT_REQUIRED'), 'error');
-
-            return;
+            return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_CONSENT_REQUIRED')];
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_INVALID_EMAIL'), 'error');
-
-            return;
+            return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_INVALID_EMAIL')];
         }
 
         if ($this->isSubscribed($email)) {
-            $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_ALREADY'), 'info');
-
-            return;
+            return ['type' => 'info', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_ALREADY')];
         }
 
         $db        = $this->getDatabase();
@@ -60,30 +59,28 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             $db->setQuery($query)->execute();
         } catch (\RuntimeException $e) {
             $this->log($e->getMessage(), Log::ERROR);
-            $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_ERROR'), 'error');
 
-            return;
+            return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_ERROR')];
         }
 
         $this->sendGreeting($email, $params);
 
-        $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_SUBSCRIBED'), 'success');
+        return ['type' => 'success', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_SUBSCRIBED')];
     }
 
-    public function unsubscribe(string $email, CMSApplicationInterface $app): void
+    /**
+     * @return array{type: string, text: string}
+     */
+    public function unsubscribe(string $email): array
     {
         $email = trim($email);
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_INVALID_EMAIL'), 'error');
-
-            return;
+            return ['type' => 'error', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_INVALID_EMAIL')];
         }
 
         if (!$this->isSubscribed($email)) {
-            $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_NOT_SUBSCRIBED'), 'info');
-
-            return;
+            return ['type' => 'info', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_NOT_SUBSCRIBED')];
         }
 
         $db    = $this->getDatabase();
@@ -93,7 +90,7 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
             ->bind(':email', $email);
         $db->setQuery($query)->execute();
 
-        $app->enqueueMessage(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_UNSUBSCRIBED'), 'success');
+        return ['type' => 'success', 'text' => Text::_('MOD_NEWSLETTER_SUBSCRIPTION_MSG_UNSUBSCRIBED')];
     }
 
     private function isSubscribed(string $email): bool

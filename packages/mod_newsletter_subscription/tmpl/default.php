@@ -9,6 +9,7 @@ use Joomla\CMS\Language\Text;
 /** @var \Joomla\Registry\Registry $params */
 /** @var string $framework "uikit" or "default" */
 /** @var string $privacyUrl address of the privacy policy page, empty if none */
+/** @var array{type: string, text: string}|null $result outcome of the last submission without JavaScript, shown once */
 
 $uikit    = ($framework ?? 'default') === 'uikit';
 $emailOn  = (int) $params->get('email', 0) === 1;
@@ -33,23 +34,43 @@ $mailSvg = '<svg class="nl-svg" viewBox="0 0 24 24" width="%1$d" height="%1$d" a
 $closeSvg = '<svg class="nl-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>';
 $tgSvg    = '<svg class="nl-svg tg-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>';
 
+$wa = $app->getDocument()->getWebAssetManager();
+$wa->registerAndUseScript('mod_newsletter_subscription', 'modules/mod_newsletter_subscription/js/subscribe.js', [], ['defer' => true]);
+
 if (!$uikit) {
-    $app->getDocument()->getWebAssetManager()
-        ->registerAndUseStyle('mod_newsletter_subscription', 'modules/mod_newsletter_subscription/css/style.css');
+    $wa->registerAndUseStyle('mod_newsletter_subscription', 'modules/mod_newsletter_subscription/css/style.css');
 }
+
+// Where the outcome of a subscription is shown, inside the pop-up. The region is always present so that screen readers announce what is put into it.
+$alertClasses = $uikit
+    ? ['success' => 'uk-alert uk-alert-success', 'info' => 'uk-alert uk-alert-primary', 'error' => 'uk-alert uk-alert-danger']
+    : ['success' => 'alert alert-success nl-alert', 'info' => 'alert alert-info nl-alert', 'error' => 'alert alert-danger nl-alert'];
+$statusHtml = '<div class="nl-status" role="status" aria-live="polite" aria-atomic="true"'
+    . ' data-class-success="' . $alertClasses['success'] . '" data-class-info="' . $alertClasses['info'] . '" data-class-error="' . $alertClasses['error'] . '">';
+
+if (!empty($result['text'])) {
+    $statusHtml .= '<div class="' . ($alertClasses[$result['type']] ?? $alertClasses['info']) . '">'
+        . ($uikit ? '<p>' : '') . htmlspecialchars($result['text'], ENT_QUOTES, 'UTF-8') . ($uikit ? '</p>' : '') . '</div>';
+}
+
+$statusHtml .= '</div>';
+$formAttrs   = ' class="nl-form" data-nl-ajax';
+$formHidden  = '<input type="hidden" name="nl_module" value="' . (int) $module->id . '">' . HTMLHelper::_('form.token');
+$hasResult   = !empty($result['text']);
 ?>
 <?php if ($uikit) : ?>
 <?php /* UIkit (YOOtheme Pro): the pop-up is a UIkit modal, so buttons, fields, colours, dark sections and the sticky header all follow the site design. */ ?>
 <div class="newsletter_subscription newsletter_subscription--uikit">
     <a class="uk-button uk-button-primary uk-width-1-1" href="#<?php echo $moduleId; ?>" role="button" uk-toggle><?php echo $title; ?></a>
-    <div id="<?php echo $moduleId; ?>" uk-modal>
+    <div id="<?php echo $moduleId; ?>" uk-modal<?php echo $hasResult ? ' data-nl-open' : ''; ?>>
         <div class="uk-modal-dialog uk-modal-body uk-width-large uk-text-center">
             <button class="uk-modal-close-default" type="button" uk-close aria-label="<?php echo htmlspecialchars(Text::_('JCLOSE'), ENT_QUOTES, 'UTF-8'); ?>"></button>
             <div class="uk-margin"><span uk-icon="icon: mail; ratio: 3"></span></div>
             <h3 class="uk-modal-title"><?php echo $title; ?></h3>
             <?php if ($emailOn) : ?>
                 <p><?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_INTRO'); ?></p>
-                <form action="<?php echo $action; ?>" method="post">
+                <?php echo $statusHtml; ?>
+                <form action="<?php echo $action; ?>" method="post"<?php echo $formAttrs; ?>>
                     <div class="uk-margin-small">
                         <input type="email" class="uk-input email" name="email" id="<?php echo $emailId; ?>" autocomplete="email"
                                aria-label="<?php echo $emailLabel; ?>" placeholder="<?php echo $placeholder; ?>" required>
@@ -68,7 +89,7 @@ if (!$uikit) {
                             <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_UNSUBSCRIBE'); ?>
                         </button>
                     </div>
-                    <?php echo HTMLHelper::_('form.token'); ?>
+                    <?php echo $formHidden; ?>
                 </form>
             <?php endif; ?>
             <?php if ($tgShown) : ?>
@@ -84,7 +105,7 @@ if (!$uikit) {
 <?php else : ?>
 <?php /* Bootstrap templates (Cassiopeia etc.) and others: Bootstrap classes where available, neutral fallback styles in css/style.css. */ ?>
 <div class="newsletter_subscription">
-    <input type="checkbox" id="<?php echo $moduleId; ?>">
+    <input type="checkbox" id="<?php echo $moduleId; ?>"<?php echo $hasResult ? ' checked' : ''; ?>>
     <label for="<?php echo $moduleId; ?>" class="btn btn-primary nl-button nl-block"><?php echo $title; ?></label>
     <div class="wrapper" role="dialog" aria-label="<?php echo htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?>">
         <label for="<?php echo $moduleId; ?>" class="cancel-icon" aria-label="<?php echo htmlspecialchars(Text::_('JCLOSE'), ENT_QUOTES, 'UTF-8'); ?>"><?php echo $closeSvg; ?></label>
@@ -96,7 +117,8 @@ if (!$uikit) {
             <?php endif; ?>
         </div>
         <?php if ($emailOn) : ?>
-            <form action="<?php echo $action; ?>" method="post">
+            <?php echo $statusHtml; ?>
+            <form action="<?php echo $action; ?>" method="post"<?php echo $formAttrs; ?>>
                 <div class="field">
                     <input type="email" class="email form-control nl-input" name="email" id="<?php echo $emailId; ?>" autocomplete="email"
                            aria-label="<?php echo $emailLabel; ?>" placeholder="<?php echo $placeholder; ?>" required>
@@ -114,7 +136,7 @@ if (!$uikit) {
                         <?php echo Text::_('MOD_NEWSLETTER_SUBSCRIPTION_UNSUBSCRIBE'); ?>
                     </button>
                 </div>
-                <?php echo HTMLHelper::_('form.token'); ?>
+                <?php echo $formHidden; ?>
             </form>
         <?php endif; ?>
         <?php if ($tgShown) : ?>
