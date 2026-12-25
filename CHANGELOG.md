@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Privacy policy link is chosen the Joomla way.** In the module settings you pick the type (article, menu item or URL) and then use Joomla's own picker. On multilingual sites the associated article or menu item of the visitor's language is used. Links saved before keep working as URL.
+
 ## [2.2.0] - 2026-12-24
 
 ### Added

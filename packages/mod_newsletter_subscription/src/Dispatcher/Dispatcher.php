@@ -7,7 +7,13 @@ namespace Zdebska\Module\NewsletterSubscription\Site\Dispatcher;
 use Joomla\CMS\Dispatcher\AbstractModuleDispatcher;
 use Joomla\CMS\Helper\HelperFactoryAwareInterface;
 use Joomla\CMS\Helper\HelperFactoryAwareTrait;
+use Joomla\CMS\Factory;
+use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Router\Route;
+use Joomla\Component\Content\Site\Helper\RouteHelper;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Zdebska\Module\NewsletterSubscription\Site\Helper\NewsletterSubscriptionHelper;
@@ -22,10 +28,98 @@ class Dispatcher extends AbstractModuleDispatcher implements HelperFactoryAwareI
 
         $data['formAction'] = Uri::getInstance()->toString(['path', 'query']);
         $data['framework']  = $this->detectFramework($data['params']);
+        $data['privacyUrl'] = $this->getPrivacyUrl($data['params']);
 
         $this->handleSubmission($data['params']);
 
         return $data;
+    }
+
+    /**
+     * Address of the privacy policy page chosen in the module settings: an
+     * article, a menu item or a plain URL. On multilingual sites the associated
+     * article or menu item of the current language is used, as Joomla's own
+     * privacy consent plugin does. Modules saved before 2.2.1 have only the URL.
+     */
+    private function getPrivacyUrl($params): string
+    {
+        $type = (string) $params->get('privacy_type', 'url');
+
+        if ($type === 'article') {
+            return $this->getArticleUrl((int) $params->get('privacy_article', 0));
+        }
+
+        if ($type === 'menu_item') {
+            return $this->getMenuItemUrl((int) $params->get('privacy_menu_item', 0));
+        }
+
+        return trim((string) $params->get('privacy_link', ''));
+    }
+
+    private function getArticleUrl(int $id): string
+    {
+        if ($id <= 0) {
+            return '';
+        }
+
+        $app = $this->getApplication();
+
+        if (Associations::isEnabled()) {
+            $associated = Associations::getAssociations('com_content', '#__content', 'com_content.item', $id);
+            $lang       = $app->getLanguage()->getTag();
+
+            if (isset($associated[$lang])) {
+                $id = (int) $associated[$lang]->id;
+            }
+        }
+
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select($db->quoteName(['id', 'alias', 'catid', 'language']))
+            ->from($db->quoteName('#__content'))
+            ->where($db->quoteName('id') . ' = :id')
+            ->where($db->quoteName('state') . ' = 1')
+            ->whereIn($db->quoteName('access'), $app->getIdentity()->getAuthorisedViewLevels())
+            ->bind(':id', $id, ParameterType::INTEGER);
+        $article = $db->setQuery($query)->loadObject();
+
+        if (!$article) {
+            return '';
+        }
+
+        return Route::_(RouteHelper::getArticleRoute($article->id . ':' . $article->alias, (int) $article->catid, $article->language));
+    }
+
+    private function getMenuItemUrl(int $id): string
+    {
+        if ($id <= 0) {
+            return '';
+        }
+
+        $app = $this->getApplication();
+
+        if (Associations::isEnabled()) {
+            $associated = Associations::getAssociations('com_menus', '#__menu', 'com_menus.item', $id, 'id', '', '');
+            $lang       = $app->getLanguage()->getTag();
+
+            if (isset($associated[$lang])) {
+                $id = (int) $associated[$lang]->id;
+            }
+        }
+
+        // Only a page the visitor may open: published (getItem() knows only
+        // published items), allowed access level, and a real page type.
+        $item = $app->getMenu()->getItem($id);
+
+        if (
+            !$item
+            || \in_array($item->type, ['url', 'alias', 'separator', 'heading'], true)
+            || !\in_array((int) $item->access, $app->getIdentity()->getAuthorisedViewLevels(), true)
+        ) {
+            return '';
+        }
+
+        return Route::_('index.php?Itemid=' . $id);
     }
 
     /**

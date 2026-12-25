@@ -8,6 +8,7 @@ use Joomla\CMS\Language\Text;
 /** @var \Joomla\CMS\Application\SiteApplication $app */
 /** @var \Joomla\Registry\Registry $params */
 /** @var string $framework "uikit" or "default" */
+/** @var string $privacyUrl address of the privacy policy page, empty if none */
 
 $uikit    = ($framework ?? 'default') === 'uikit';
 $emailOn  = (int) $params->get('email', 0) === 1;
@@ -22,7 +23,7 @@ $tgHref   = htmlspecialchars($tgLink, ENT_QUOTES, 'UTF-8');
 $placeholder = htmlspecialchars(Text::_('MOD_NEWSLETTER_SUBSCRIPTION_EMAIL_PLACEHOLDER'), ENT_QUOTES, 'UTF-8');
 $consentText = trim((string) $params->get('consent_text', ''));
 $consentText = $consentText !== '' ? $consentText : Text::_('MOD_NEWSLETTER_SUBSCRIPTION_CONSENT_DEFAULT');
-$privacyLink = trim((string) $params->get('privacy_link', ''));
+$privacyLink = trim((string) ($privacyUrl ?? ''));
 $consentId   = 'newsletter-consent-' . (int) $module->id;
 $privacyHtml = $privacyLink === '' ? '' : ' <a href="' . htmlspecialchars($privacyLink, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener">'
     . Text::_('MOD_NEWSLETTER_SUBSCRIPTION_PRIVACY_LINK') . '</a>';
