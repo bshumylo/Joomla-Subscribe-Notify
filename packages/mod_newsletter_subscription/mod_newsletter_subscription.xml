@@ -65,10 +65,29 @@
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_CONSENT_LABEL"
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_CONSENT_DESC"
                        hint="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_CONSENT_HINT"/>
+                <field name="privacy_type" type="list" default="url" validate="options"
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_TYPE_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_TYPE_DESC">
+                    <option value="article">MOD_NEWSLETTER_SUBSCRIPTION_PRIVACY_TYPE_ARTICLE</option>
+                    <option value="menu_item">MOD_NEWSLETTER_SUBSCRIPTION_PRIVACY_TYPE_MENU_ITEM</option>
+                    <option value="url">MOD_NEWSLETTER_SUBSCRIPTION_PRIVACY_TYPE_URL</option>
+                </field>
+                <field name="privacy_article" type="modal_article"
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_ARTICLE_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_ARTICLE_DESC"
+                       select="true" new="true" edit="true" clear="true" filter="integer"
+                       showon="privacy_type:article"/>
+                <field addfieldprefix="Joomla\Component\Menus\Administrator\Field"
+                       name="privacy_menu_item" type="modal_menu"
+                       label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_MENU_ITEM_LABEL"
+                       description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_MENU_ITEM_DESC"
+                       select="true" new="true" edit="true" clear="true" filter="integer"
+                       showon="privacy_type:menu_item"/>
                 <field name="privacy_link" type="url" filter="url"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_LABEL"
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_PRIVACY_DESC"
-                       hint="https://example.com/privacy-policy"/>
+                       hint="https://example.com/privacy-policy"
+                       showon="privacy_type:url"/>
                 <field name="framework" type="list" default="auto"
                        label="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_FRAMEWORK_LABEL"
                        description="MOD_NEWSLETTER_SUBSCRIPTION_FIELD_FRAMEWORK_DESC">
