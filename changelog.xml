@@ -3,6 +3,18 @@
     <changelog>
         <element>pkg_subscription_and_notifications</element>
         <type>package</type>
+        <version>2.4.0</version>
+        <addition>
+            <item>New administrator page "Subscribers" (Components, Subscribers): counts, search by email, status filter, consent and subscription dates, delete and CSV export.</item>
+            <item>Joomla Privacy integration: export and removal requests now include the newsletter subscriber with the email of the request.</item>
+        </addition>
+        <change>
+            <item>The subscription time is now stored in UTC.</item>
+        </change>
+    </changelog>
+    <changelog>
+        <element>pkg_subscription_and_notifications</element>
+        <type>package</type>
         <version>2.3.0</version>
         <addition>
             <item>Subscriptions are confirmed by email (double opt-in, module setting "Confirm subscription by email", on by default). The form gives the same answer for known and unknown addresses.</item>
