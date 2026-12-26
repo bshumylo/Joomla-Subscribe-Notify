@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="privacy" method="upgrade">
+    <name>PLG_PRIVACY_NEWSLETTER_SUBSCRIBERS</name>
+    <author>Bohdan Shumylo</author>
+    <authorEmail>bshumylo@duck.com</authorEmail>
+    <authorUrl>https://github.com/bshumylo</authorUrl>
+    <creationDate>2026-12-26</creationDate>
+    <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo</copyright>
+    <license>GNU General Public License version 3 or later; see LICENSE</license>
+    <version>2.3.0</version>
+    <description>PLG_PRIVACY_NEWSLETTER_SUBSCRIBERS_XML_DESCRIPTION</description>
+    <namespace path="src">Zdebska\Plugin\Privacy\NewsletterSubscribers</namespace>
+    <files>
+        <folder plugin="newsletter_subscribers">services</folder>
+        <folder>src</folder>
+        <folder>language</folder>
+        <filename>LICENSE</filename>
+    </files>
+    <languages>
+        <language tag="en-GB">language/en-GB/plg_privacy_newsletter_subscribers.ini</language>
+        <language tag="en-GB">language/en-GB/plg_privacy_newsletter_subscribers.sys.ini</language>
+        <language tag="uk-UA">language/uk-UA/plg_privacy_newsletter_subscribers.ini</language>
+        <language tag="uk-UA">language/uk-UA/plg_privacy_newsletter_subscribers.sys.ini</language>
+    </languages>
+</extension>

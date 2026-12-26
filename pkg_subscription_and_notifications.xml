@@ -21,6 +21,8 @@
     <files folder="packages">
         <file type="module" client="site" id="newsletter_subscription">mod_newsletter_subscription.zip</file>
         <file type="plugin" group="content" id="new_article_notifications">plg_content_new_article_notifications.zip</file>
+        <file type="component" id="com_newsletter_subscribers">com_newsletter_subscribers.zip</file>
+        <file type="plugin" group="privacy" id="newsletter_subscribers">plg_privacy_newsletter_subscribers.zip</file>
     </files>
     <updateservers>
         <server type="extension" priority="1" name="Subscribe &amp; Notify">https://raw.githubusercontent.com/bshumylo/Joomla-Subscribe-Notify/main/update.xml</server>

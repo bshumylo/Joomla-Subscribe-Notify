@@ -63,8 +63,9 @@ class NewsletterSubscriptionHelper implements DatabaseAwareInterface
                 $confirmed = $optIn ? 0 : 1;
                 $query     = $db->getQuery(true)
                     ->insert($db->quoteName('#__newsletter_subscribers'))
-                    ->columns($db->quoteName(['email', 'consent_at', 'confirmed', 'token', 'requested_at']))
-                    ->values(':email, :consent, :confirmed, :token, :requested')
+                    ->columns($db->quoteName(['email', 'created', 'consent_at', 'confirmed', 'token', 'requested_at']))
+                    ->values(':email, :created, :consent, :confirmed, :token, :requested')
+                    ->bind(':created', $now)
                     ->bind(':email', $email)
                     ->bind(':consent', $now)
                     ->bind(':confirmed', $confirmed, ParameterType::INTEGER)

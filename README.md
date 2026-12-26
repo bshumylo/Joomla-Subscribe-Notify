@@ -16,6 +16,10 @@ A package of two Joomla! extensions — a **newsletter subscription module** and
   * Subscribers are stored in the database table `#__newsletter_subscribers` (MySQL/MariaDB and PostgreSQL). The plain-text `subscribers.txt` of v1 is migrated automatically on update and removed.
   * Sends a customizable welcome email through the Joomla mailer.
   * CSRF-protected form, POST/redirect/GET flow, accessible email field, translated UI (en-GB, uk-UA).
+* **Subscribers component** (`com_newsletter_subscribers`)
+  * Administrator page *Components → Subscribers*: counts, search by email, status filter (confirmed / awaiting confirmation), consent date, delete, CSV export (no tokens; cells that start with a formula character are escaped).
+* **Privacy plugin** (`plg_privacy_newsletter_subscribers`)
+  * Joomla *Users → Privacy* export and removal requests include the subscriber found by the request's email address.
 * **New Article Notifications plugin** (`plg_content_new_article_notifications`)
   * Announces new **published** articles from selected categories via:
     * **Email** — one personal email per confirmed subscriber, with an unsubscribe link;

@@ -7,7 +7,7 @@ rm -rf dist
 mkdir -p dist/packages
 
 # Ship the license text inside every extension, as the GPL requires.
-for ext in mod_newsletter_subscription plg_content_new_article_notifications; do
+for ext in mod_newsletter_subscription plg_content_new_article_notifications com_newsletter_subscribers plg_privacy_newsletter_subscribers; do
   cp LICENSE "packages/$ext/LICENSE"
   (cd "packages/$ext" && zip -qr "../../dist/packages/$ext.zip" . -x "docker-logs/*" -x "tests/*")
   rm -f "packages/$ext/LICENSE"
@@ -18,8 +18,8 @@ cp -r language dist/language
 VERSION=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' pkg_subscription_and_notifications.xml | head -1)
 (cd dist && zip -qr "pkg_subscription_and_notifications-${VERSION}.zip" pkg_subscription_and_notifications.xml pkg_script.php LICENSE packages language)
 
-# Guard: all three manifests must carry the same version.
-for m in packages/*/[a-z]*.xml; do
+# Guard: all manifests must carry the same version.
+for m in $(grep -l "<extension " packages/*/*.xml); do
   MV=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$m" | head -1)
   [ "$MV" = "$VERSION" ] || { echo "Version mismatch: $m is $MV, package is $VERSION" >&2; exit 1; }
 done

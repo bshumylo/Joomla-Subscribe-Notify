@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fields name="filter">
+        <field name="search" type="text" inputmode="search"
+               label="COM_NEWSLETTER_SUBSCRIBERS_SEARCH" hint="JSEARCH_FILTER"/>
+        <field name="confirmed" type="list" label="JSTATUS" class="js-select-submit-on-change">
+            <option value="">COM_NEWSLETTER_SUBSCRIBERS_FILTER_STATUS</option>
+            <option value="1">COM_NEWSLETTER_SUBSCRIBERS_STATUS_CONFIRMED</option>
+            <option value="0">COM_NEWSLETTER_SUBSCRIBERS_STATUS_PENDING</option>
+        </field>
+    </fields>
+    <fields name="list">
+        <field name="fullordering" type="list" label="JGLOBAL_SORT_BY"
+               default="a.created DESC" class="js-select-submit-on-change">
+            <option value="">JGLOBAL_SORT_BY</option>
+            <option value="a.email ASC">COM_NEWSLETTER_SUBSCRIBERS_SORT_EMAIL_ASC</option>
+            <option value="a.email DESC">COM_NEWSLETTER_SUBSCRIBERS_SORT_EMAIL_DESC</option>
+            <option value="a.created ASC">COM_NEWSLETTER_SUBSCRIBERS_SORT_CREATED_ASC</option>
+            <option value="a.created DESC">COM_NEWSLETTER_SUBSCRIBERS_SORT_CREATED_DESC</option>
+            <option value="a.consent_at ASC">COM_NEWSLETTER_SUBSCRIBERS_SORT_CONSENT_ASC</option>
+            <option value="a.consent_at DESC">COM_NEWSLETTER_SUBSCRIBERS_SORT_CONSENT_DESC</option>
+        </field>
+        <field name="limit" type="limitbox" class="js-select-submit-on-change" default="25"
+               label="JGLOBAL_LIST_LIMIT"/>
+    </fields>
+</form>

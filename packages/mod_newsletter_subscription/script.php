@@ -117,6 +117,7 @@ return new class () implements InstallerScriptInterface {
         }
 
         $imported = 0;
+        $now      = Factory::getDate()->toSql();
 
         foreach (file($legacy, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
             $email = trim($line);
@@ -128,9 +129,10 @@ return new class () implements InstallerScriptInterface {
             try {
                 $query = $db->getQuery(true)
                     ->insert($db->quoteName('#__newsletter_subscribers'))
-                    ->columns([$db->quoteName('email')])
-                    ->values(':email')
-                    ->bind(':email', $email);
+                    ->columns($db->quoteName(['email', 'created']))
+                    ->values(':email, :created')
+                    ->bind(':email', $email)
+                    ->bind(':created', $now);
                 $db->setQuery($query)->execute();
                 $imported++;
             } catch (\RuntimeException $e) {
