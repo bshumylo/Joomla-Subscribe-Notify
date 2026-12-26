@@ -58,8 +58,8 @@ class SubscribersModel extends ListModel
         $search = trim((string) $this->getState('filter.search'));
 
         if ($search !== '') {
-            $like = '%' . $db->escape($search, true) . '%';
-            $query->where($db->quoteName('a.email') . ' LIKE :search')
+            $like = '%' . $db->escape(mb_strtolower($search), true) . '%';
+            $query->where('LOWER(' . $db->quoteName('a.email') . ') LIKE :search')
                 ->bind(':search', $like);
         }
 
@@ -73,7 +73,9 @@ class SubscribersModel extends ListModel
 
         $ordering  = $this->getState('list.ordering', 'a.created');
         $direction = strtoupper((string) $this->getState('list.direction', 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
-        $query->order($db->escape($ordering) . ' ' . $direction);
+        // The id breaks ties so that paging and the export never skip or repeat a row.
+        $query->order($db->escape($ordering) . ' ' . $direction)
+            ->order($db->quoteName('a.id') . ' ' . $direction);
 
         return $query;
     }

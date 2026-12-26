@@ -75,7 +75,7 @@ class SubscribersController extends BaseController
 
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['email', 'status', 'subscribed_at_utc', 'consent_at_utc'], ',', '"', '');
+        fputcsv($out, ['email', 'status', 'subscribed_at', 'consent_at_utc'], ',', '"', '');
 
         foreach ($rows as $row) {
             fputcsv($out, [

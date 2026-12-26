@@ -54,7 +54,7 @@ final class NewsletterSubscribers extends PrivacyPlugin implements SubscriberInt
         $query  = $db->getQuery(true)
             ->select($db->quoteName(['id', 'email', 'created', 'consent_at', 'confirmed']))
             ->from($db->quoteName('#__newsletter_subscribers'))
-            ->whereIn($db->quoteName('email'), $emails, ParameterType::STRING);
+            ->whereIn('LOWER(' . $db->quoteName('email') . ')', $emails, ParameterType::STRING);
         $domain = $this->createDomain('newsletter_subscribers', 'Newsletter subscriber data');
 
         foreach ($db->setQuery($query)->loadAssocList() as $row) {
@@ -75,12 +75,12 @@ final class NewsletterSubscribers extends PrivacyPlugin implements SubscriberInt
         $db    = $this->getDatabase();
         $query = $db->getQuery(true)
             ->delete($db->quoteName('#__newsletter_subscribers'))
-            ->whereIn($db->quoteName('email'), $emails, ParameterType::STRING);
+            ->whereIn('LOWER(' . $db->quoteName('email') . ')', $emails, ParameterType::STRING);
         $db->setQuery($query)->execute();
     }
 
     /**
-     * @return string[]  Distinct, trimmed, lower-cased addresses (the table's collation ignores case).
+     * @return string[]  Distinct, trimmed, lower-cased addresses (compared with LOWER(email): PostgreSQL is case-sensitive).
      */
     private function emails(string ...$addresses): array
     {

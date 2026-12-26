@@ -18,6 +18,7 @@
             <folder>tmpl</folder>
             <folder>forms</folder>
             <filename>access.xml</filename>
+            <filename>config.xml</filename>
             <filename>LICENSE</filename>
         </files>
         <languages>

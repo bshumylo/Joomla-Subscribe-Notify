@@ -70,5 +70,9 @@ class HtmlView extends BaseHtmlView
                 ->message('COM_NEWSLETTER_SUBSCRIBERS_CONFIRM_DELETE')
                 ->listCheck(true);
         }
+
+        if ($user->authorise('core.admin', 'com_newsletter_subscribers')) {
+            $toolbar->preferences('com_newsletter_subscribers');
+        }
     }
 }
