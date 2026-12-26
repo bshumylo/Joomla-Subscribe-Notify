@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+    <name>COM_NEWSLETTER_SUBSCRIBERS</name>
+    <author>Bohdan Shumylo</author>
+    <authorEmail>bshumylo@duck.com</authorEmail>
+    <authorUrl>https://github.com/bshumylo</authorUrl>
+    <creationDate>2026-12-26</creationDate>
+    <copyright>(C) 2022-2025 Antonina Zdebska; (C) 2026 Bohdan Shumylo</copyright>
+    <license>GNU General Public License version 3 or later; see LICENSE</license>
+    <version>2.3.0</version>
+    <description>COM_NEWSLETTER_SUBSCRIBERS_XML_DESCRIPTION</description>
+    <namespace path="src">Zdebska\Component\NewsletterSubscribers</namespace>
+    <administration>
+        <menu>COM_NEWSLETTER_SUBSCRIBERS</menu>
+        <files>
+            <folder>services</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+            <folder>forms</folder>
+            <filename>access.xml</filename>
+            <filename>LICENSE</filename>
+        </files>
+        <languages>
+            <language tag="en-GB">language/en-GB/com_newsletter_subscribers.ini</language>
+            <language tag="en-GB">language/en-GB/com_newsletter_subscribers.sys.ini</language>
+            <language tag="uk-UA">language/uk-UA/com_newsletter_subscribers.ini</language>
+            <language tag="uk-UA">language/uk-UA/com_newsletter_subscribers.sys.ini</language>
+        </languages>
+    </administration>
+</extension>

@@ -38,7 +38,7 @@ jobs:
           CHANGELOG=$(ver changelog.xml)
           echo "manifest=$MANIFEST update.xml=$UPDATE changelog.xml=$CHANGELOG"
           FAIL=0
-          for m in packages/*/[a-z]*.xml; do
+          for m in $(grep -l "<extension " packages/*/*.xml); do
             [ "$(ver "$m")" = "$MANIFEST" ] || { echo "::error::$m version $(ver "$m") != package manifest $MANIFEST"; FAIL=1; }
           done
           [ "$UPDATE" = "$MANIFEST" ] || { echo "::error::update.xml version $UPDATE != manifest $MANIFEST"; FAIL=1; }

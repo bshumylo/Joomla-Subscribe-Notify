@@ -21,6 +21,9 @@ return new class () implements InstallerScriptInterface {
     private string $minimumJoomla = '6.0.0';
     private string $minimumPhp    = '8.3.0';
 
+    /** Whether the privacy plugin was already installed before this run (then the admin's choice is kept). */
+    private bool $privacyPluginKnown = true;
+
     public function install(InstallerAdapter $adapter): bool
     {
         return true;
@@ -54,25 +57,52 @@ return new class () implements InstallerScriptInterface {
             return false;
         }
 
+        $this->privacyPluginKnown = $this->pluginExists('privacy', 'newsletter_subscribers');
+
         return true;
     }
 
     public function postflight(string $type, InstallerAdapter $adapter): bool
     {
-        // Only on a first install: an update must not re-enable a plugin the administrator switched off.
-        if ($type !== 'install' && $type !== 'discover_install') {
+        if ($type === 'uninstall') {
             return true;
         }
 
+        // Only on a first install: an update must not re-enable a plugin the administrator switched off.
+        if ($type === 'install' || $type === 'discover_install') {
+            $this->enable('content', 'new_article_notifications');
+        }
+
+        // The privacy plugin was added in a later version: switch it on when it first appears, also on an update.
+        if (!$this->privacyPluginKnown) {
+            $this->enable('privacy', 'newsletter_subscribers');
+        }
+
+        return true;
+    }
+
+    private function pluginExists(string $folder, string $element): bool
+    {
+        $db    = Factory::getContainer()->get(DatabaseInterface::class);
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+            ->where($db->quoteName('folder') . ' = ' . $db->quote($folder))
+            ->where($db->quoteName('element') . ' = ' . $db->quote($element));
+
+        return (int) $db->setQuery($query)->loadResult() > 0;
+    }
+
+    private function enable(string $folder, string $element): void
+    {
         $db    = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->getQuery(true)
             ->update($db->quoteName('#__extensions'))
             ->set($db->quoteName('enabled') . ' = 1')
             ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
-            ->where($db->quoteName('folder') . ' = ' . $db->quote('content'))
-            ->where($db->quoteName('element') . ' = ' . $db->quote('new_article_notifications'));
+            ->where($db->quoteName('folder') . ' = ' . $db->quote($folder))
+            ->where($db->quoteName('element') . ' = ' . $db->quote($element));
         $db->setQuery($query)->execute();
-
-        return true;
     }
 };

@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Subscribers page in the administrator** (new component `com_newsletter_subscribers`, *Components → Subscribers*): total, confirmed and waiting counts, search by email, status filter, consent and subscription dates, delete with confirmation, and CSV export of the current filter. Tokens are never shown or exported; CSV cells that start with `=`, `+`, `-` or `@` are escaped against spreadsheet formula injection. Needs the `core.manage` right (delete needs `core.delete`). Subscribing and unsubscribing stay as they were: deleting here is the same as unsubscribing (the row is removed).
+- **Joomla Privacy integration** (new plugin `plg_privacy_newsletter_subscribers`): export and removal requests in *Users → Privacy* now include the subscriber with the email address of the request (subscribers are usually not site users). The plugin is switched on when it is first installed.
+- The table `#__newsletter_subscribers` stays owned by the module (it creates and updates it); the component and the plugin only read and delete rows, so removing one extension never drops the list.
+
 ## [2.3.0] - 2026-12-25
 
 ### Added
