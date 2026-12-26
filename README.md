@@ -1,5 +1,7 @@
 # Subscribe & Notify (Joomla! package)
 
+![Subscribe & Notify — newsletter and new-article alerts for Joomla!](docs/cover.png)
+
 [Українською](README.uk.md)
 
 [![Release](https://img.shields.io/github/v/release/bshumylo/Joomla-Subscribe-Notify)](https://github.com/bshumylo/Joomla-Subscribe-Notify/releases/latest)
